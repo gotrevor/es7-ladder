@@ -1,0 +1,16 @@
+{"cube": 695, "result": "UNSAT", "time": 1.19}
+{"cube": 463, "result": "UNSAT", "time": 3.68}
+{"cube": 750, "result": "UNSAT", "time": 5.54}
+{"cube": 2060, "result": "UNSAT", "time": 0.7}
+{"cube": 2524, "result": "UNSAT", "time": 4.98}
+{"cube": 2957, "result": "UNSAT", "time": 11.26}
+{"cube": 292, "result": "UNSAT", "time": 6.67}
+{"cube": 1297, "result": "UNSAT", "time": 18.26}
+{"cube": 3528, "result": "UNSAT", "time": 17.5}
+{"cube": 4170, "result": "UNSAT", "time": 1.9}
+{"cube": 3047, "result": "UNSAT", "time": 4.29}
+{"cube": 4457, "result": "UNSAT", "time": 0.9}
+{"cube": 3644, "result": "UNSAT", "time": 0.62}
+{"cube": 4112, "result": "UNSAT", "time": 1.57}
+{"cube": 2197, "result": "UNSAT", "time": 22.03}
+{"cube": 294, "result": "UNSAT", "time": 6.26}

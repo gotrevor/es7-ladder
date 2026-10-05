@@ -1,0 +1,549 @@
+#!/usr/bin/env -S uv run --quiet python3
+"""es7: SAT encoder + driver for the Erdos-Tuza-Valtr statements P(k, a, b).
+
+P(k,a,b): every set of N(k,a,b)+1 points in general position (distinct x-coordinates)
+contains a convex k-gon, an a-cap, or a b-cup, where
+    N(k,a,b) = sum_{i=k-b}^{a-2} C(k-2, i)          (ETV conjecture value; a lower bound is known)
+
+The CNF says "there is an x-sorted signotope on n points with no k-gon, no a-cap, no b-cup".
+UNSAT at n  =>  P(k,a,b) holds with threshold <= n (for real points, since every point set
+with distinct x induces a signotope and caps/cups/gons are determined by it; see docs/PLAN.md).
+
+Subcommands (run `./es7 <cmd> -h`):
+  info     K A B                          threshold N+1 and the gon types that must be forbidden
+  encode   K A B N [--sym S] [-o F]       write DIMACS
+  solve    K A B N [--sym S] [--solver] [--timeout T] [--cube LITS]
+  cubes    K A B N --len L [--sym S]      count / list cubes on consecutive triples
+  probe    K A B N --len L --sample M --cap T --jobs J   timing sample + cost extrapolation
+  test     [pytest args]                  run the persistent test suite (tests/)
+
+Symmetry modes (--sym):
+  none     no symmetry breaking
+  mirror   lex-leader for x -> -x (always valid); plus y-flip (and their composition) when a == b
+  hs       Heule-Scheucher projective break (p1 extremal, o(1,a,b)=+) + their reflection;
+           ONLY valid for pure gon problems, i.e. a == b == k (caps/cups are not projective notions)
+"""
+import argparse
+import itertools
+import json
+import math
+import os
+import random
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from math import comb
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RUNS = os.path.join(HERE, "runs")
+
+
+def threshold(k, a, b):
+    """N(k,a,b)+1, the conjectured (ETV) least n forcing a k-gon / a-cap / b-cup."""
+    return sum(comb(k - 2, i) for i in range(k - b, a - 2 + 1)) + 1
+
+
+def gon_types(k, a, b):
+    """(alpha, beta): a k-gon with leftmost s and rightmost e is an alpha-cap s..e plus a
+    beta-cup s..e with alpha+beta = k+2.  Types with alpha >= a or beta >= b already contain a
+    forbidden cap/cup, so only alpha <= a-1, beta <= b-1 need explicit gon clauses."""
+    return [(al, k + 2 - al) for al in range(2, k + 1)
+            if 2 <= k + 2 - al and al <= a - 1 and k + 2 - al <= b - 1]
+
+
+# --------------------------------------------------------------------------------------------
+# Encoder
+# --------------------------------------------------------------------------------------------
+class Enc:
+    def __init__(self):
+        self.nv = 0
+        self.cl = []
+
+    def new(self):
+        self.nv += 1
+        return self.nv
+
+    def add(self, c):
+        self.cl.append(c)
+
+
+def lex_leader(E, order, perm):
+    """Clauses for  x <=_lex perm(x)  along `order` (False < True).
+    perm(v) returns a signed variable.  e_i is defined one-directionally
+    (e_{i-1} & v_i == w_i  ->  e_i); a spurious true e_i only adds constraints, so the
+    clauses are satisfiable iff the semantic lex-leader constraint is."""
+    prev = None
+    done = set()
+    for v in order:
+        w = perm(v)
+        if abs(w) in done or v in done:
+            continue
+        done.add(v)
+        done.add(abs(w))
+        if w == v:
+            continue
+        pre = [] if prev is None else [-prev]
+        if w == -v:                       # v <= not v  forces v = False; equality impossible
+            E.add(pre + [-v])
+            return
+        E.add(pre + [-v, w])
+        e = E.new()
+        E.add(pre + [v, w, e])
+        E.add(pre + [-v, -w, e])
+        prev = e
+
+
+def encode(k, a, b, n, sym="mirror", lex="full"):
+    E = Enc()
+    P = range(1, n + 1)
+    O = {}
+    for t in itertools.combinations(P, 3):
+        O[t] = E.new()
+    meta = {"k": k, "a": a, "b": b, "n": n, "sym": sym, "lex": lex, "o_vars": len(O)}
+
+    # signotope axioms (Heule-Scheucher (5),(6)): (abc,abd,acd,bcd) has <= 1 sign change
+    for p, q, r, s in itertools.combinations(P, 4):
+        abc, abd, acd, bcd = O[p, q, r], O[p, q, s], O[p, r, s], O[q, r, s]
+        E.add([-abc, -acd, abd]); E.add([abc, acd, -abd])
+        E.add([-abc, -bcd, acd]); E.add([abc, bcd, -acd])
+
+    def lit(sign, x, y, z):           # sign True: cup triple (positive); False: cap triple
+        return O[x, y, z] if sign else -O[x, y, z]
+
+    # forbid L-caps / L-cups: E_t(y,z) <= "some t-chain ends with y,z"
+    def forbid_chain(sign, L):
+        if L <= 2:
+            raise SystemExit("cap/cup length must be >= 3")
+        if L == 3:
+            for t in O:
+                E.add([-lit(sign, *t)])
+            return
+        Et = {}
+        for x, y, z in itertools.combinations(P, 3):
+            if (y, z) not in Et:
+                Et[y, z] = E.new()
+            E.add([-lit(sign, x, y, z), Et[y, z]])
+        for t in range(4, L):
+            Nt = {}
+            for x, y, z in itertools.combinations(P, 3):
+                if (x, y) in Et:
+                    if (y, z) not in Nt:
+                        Nt[y, z] = E.new()
+                    E.add([-Et[x, y], -lit(sign, x, y, z), Nt[y, z]])
+            Et = Nt
+        for x, y, z in itertools.combinations(P, 3):
+            if (x, y) in Et:
+                E.add([-Et[x, y], -lit(sign, x, y, z)])
+
+    forbid_chain(False, a)
+    forbid_chain(True, b)
+
+    # k-gons: start-indexed chains C_t(s,y,z) and endpoint aggregates G_t(s,e)
+    types = gon_types(k, a, b)
+    meta["gon_types"] = types
+
+    def start_chains(sign, Lmax):
+        G = {}
+        if Lmax < 3:
+            return G
+        C = {}
+        for s, y, z in itertools.combinations(P, 3):
+            C[s, y, z] = v = E.new()
+            E.add([-lit(sign, s, y, z), v])
+        for (s, y, z), v in C.items():
+            if (s, z, 3) not in G:
+                G[s, z, 3] = E.new()
+            E.add([-v, G[s, z, 3]])
+        for t in range(4, Lmax + 1):
+            N = {}
+            for (s, x, y), v in C.items():
+                for z in range(y + 1, n + 1):
+                    if (s, y, z) not in N:
+                        N[s, y, z] = E.new()
+                    E.add([-v, -lit(sign, x, y, z), N[s, y, z]])
+            C = N
+            for (s, y, z), v in C.items():
+                if (s, z, t) not in G:
+                    G[s, z, t] = E.new()
+                E.add([-v, G[s, z, t]])
+        return G
+
+    amax = max([al for al, be in types], default=2)
+    bmax = max([be for al, be in types], default=2)
+    Gcap = start_chains(False, amax)
+    Gcup = start_chains(True, bmax)
+    for al, be in types:
+        for s in P:
+            for e in range(s + 1, n + 1):
+                c = []
+                if al >= 3:
+                    if (s, e, al) not in Gcap:
+                        continue
+                    c.append(-Gcap[s, e, al])
+                if be >= 3:
+                    if (s, e, be) not in Gcup:
+                        continue
+                    c.append(-Gcup[s, e, be])
+                E.add(c)
+
+    # symmetry breaking
+    def consecutive_middle_out(lo):
+        """triples ordered: span c-a ascending, then middle-out on the centre b (left first)."""
+        mid = (lo + n) / 2
+        ts = [t for t in O if t[0] >= lo]
+        return sorted(ts, key=lambda t: (t[2] - t[0], abs((t[0] + t[2]) / 2 - mid), t[0]))
+
+    if sym == "none":
+        pass
+    elif sym == "mirror":
+        # lex="consec": only the consecutive triples o(i,i+1,i+2), middle-out (exactly HS (20) /
+        # EmptyHexagonLean's RevLexMid3); lex="full": continue through all triples.
+        order = [O[t] for t in consecutive_middle_out(1) if lex == "full" or t[2] - t[0] == 2]
+        inv = {v: t for t, v in O.items()}
+
+        def mirror(v):
+            x, y, z = inv[v]
+            return O[n + 1 - z, n + 1 - y, n + 1 - x]
+        group = [mirror]
+        if a == b:
+            group += [lambda v: -v, lambda v: -mirror(v)]
+        for g in group:
+            lex_leader(E, order, g)
+        meta["sym_group"] = ["mirror"] + (["yflip", "mirror*yflip"] if a == b else [])
+    elif sym == "hs":
+        if not (a == b == k):
+            raise SystemExit("--sym hs is only sound for pure gon problems (a == b == k)")
+        for y, z in itertools.combinations(range(2, n + 1), 2):
+            E.add([O[1, y, z]])
+        order = [O[t] for t in consecutive_middle_out(2) if lex == "full" or t[2] - t[0] == 2]
+        inv = {v: t for t, v in O.items()}
+
+        def refl(v):
+            x, y, z = inv[v]
+            if x == 1:
+                return v
+            return O[n + 2 - z, n + 2 - y, n + 2 - x]
+        lex_leader(E, order, refl)
+    else:
+        raise SystemExit(f"unknown --sym {sym}")
+
+    meta["vars"] = E.nv
+    meta["clauses"] = len(E.cl)
+    return E, O, meta
+
+
+def dimacs(E, extra=()):
+    out = [f"p cnf {E.nv} {len(E.cl) + len(extra)}"]
+    out += [" ".join(map(str, c)) + " 0" for c in E.cl]
+    out += [" ".join(map(str, c)) + " 0" for c in extra]
+    return "\n".join(out) + "\n"
+
+
+# --------------------------------------------------------------------------------------------
+# Independent witness checker (does not reuse the encoder): DP over chains
+# --------------------------------------------------------------------------------------------
+def check_witness(k, a, b, n, o):
+    """o[(x,y,z)] -> bool.  Returns list of violated properties (empty = genuine counterexample
+    signotope: monotone quadruples, no a-cap, no b-cup, no k-gon)."""
+    bad = []
+    for p, q, r, s in itertools.combinations(range(1, n + 1), 4):
+        seq = [o[p, q, r], o[p, q, s], o[p, r, s], o[q, r, s]]
+        if sum(seq[i] != seq[i + 1] for i in range(3)) > 1:
+            bad.append(f"signotope {p,q,r,s}")
+            break
+
+    def longest(sign, start=None):
+        # L[y][z] = max length of a sign-chain ending y,z (starting at `start` if given)
+        L = {}
+        for y in range(1, n + 1):
+            for z in range(y + 1, n + 1):
+                if start is not None and y != start:
+                    best = 0
+                else:
+                    best = 2
+                for x in range(1, y):
+                    if L.get((x, y), 0) >= 2 and o[x, y, z] == sign:
+                        best = max(best, L[x, y] + 1)
+                L[y, z] = best
+        return L
+    if max(longest(False).values(), default=0) >= a:
+        bad.append("a-cap")
+    if max(longest(True).values(), default=0) >= b:
+        bad.append("b-cup")
+    for s in range(1, n + 1):
+        Lc, Lu = longest(False, s), longest(True, s)
+        for e in range(s + 1, n + 1):
+            mc = max([Lc.get((y, e), 0) for y in range(s, e)], default=0)
+            mu = max([Lu.get((y, e), 0) for y in range(s, e)], default=0)
+            if mc >= 2 and mu >= 2 and mc + mu >= k + 2:
+                bad.append(f"k-gon from {s} to {e}")
+                return bad
+    return bad
+
+
+# --------------------------------------------------------------------------------------------
+# Solver driver (binaries; hard wall-clock kill)
+# --------------------------------------------------------------------------------------------
+SOLVERS = {
+    "cadical": lambda f: ["cadical", "-q", "--sat", "--reducetarget=10", "--forcephase=true",
+                          "--phase=false", f],
+    "cadical-default": lambda f: ["cadical", "-q", f],
+    "kissat": lambda f: ["kissat", "-q", f],
+    "kissat-unsat": lambda f: ["kissat", "-q", "--unsat", f],
+}
+
+
+def run_solver(cnf_text, solver, timeout):
+    os.makedirs(RUNS, exist_ok=True)
+    fd, path = tempfile.mkstemp(suffix=".cnf", dir=RUNS)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(cnf_text)
+    t0 = time.time()
+    proc = subprocess.Popen(SOLVERS[solver](path), stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, text=True, start_new_session=True)
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+        res = {10: "SAT", 20: "UNSAT"}.get(proc.returncode, f"ERR{proc.returncode}")
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        out, res = "", "TIMEOUT"
+    dt = time.time() - t0
+    os.unlink(path)
+    model = None
+    if res == "SAT":
+        model = set()
+        for line in out.splitlines():
+            if line.startswith("v "):
+                model.update(int(x) for x in line[2:].split() if int(x) > 0)
+    return res, dt, model
+
+
+def cmd_solve(args):
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    extra = [[int(x)] for x in args.cube.split()] if args.cube else []
+    res, dt, model = run_solver(dimacs(E, extra), args.solver, args.timeout)
+    out = {"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
+           "solver": args.solver, "result": res, "time": round(dt, 2),
+           "vars": meta["vars"], "clauses": meta["clauses"]}
+    if model is not None:
+        o = {t: (v in model) for t, v in O.items()}
+        bad = check_witness(args.k, args.a, args.b, args.n, o)
+        out["witness_ok"] = not bad
+        if bad:
+            out["witness_bad"] = bad
+        if args.witness:
+            out["witness"] = "".join("+" if o[t] else "-" for t in sorted(O))
+    print(json.dumps(out), flush=True)
+
+
+def cmd_encode(args):
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    text = dimacs(E)
+    if args.o:
+        with open(args.o, "w") as fh:
+            fh.write(text)
+    else:
+        sys.stdout.write(text)
+    print(json.dumps(meta), file=sys.stderr)
+
+
+def cmd_info(args):
+    print(json.dumps({"instance": f"P({args.k},{args.a},{args.b})",
+                      "threshold": threshold(args.k, args.a, args.b),
+                      "gon_types": gon_types(args.k, args.a, args.b)}))
+
+
+# --------------------------------------------------------------------------------------------
+# Cubes on consecutive triples s_i = o(i,i+1,i+2), centred window
+# --------------------------------------------------------------------------------------------
+def window(n, L, lo=1):
+    idx = list(range(lo, n - 1))                 # s_i for i = lo..n-2
+    mid = (lo + n - 2) / 2
+    idx.sort(key=lambda i: (abs(i - mid), i))
+    return sorted(idx[:L])
+
+
+def gen_cubes(k, a, b, n, L, sym, O):
+    """All sign patterns on the window except (i) a run of a-2 cap-signs / b-2 cup-signs on
+    contiguous s_i (each is an a-cap / b-cup on consecutive points, refuted by the formula) and
+    (ii) patterns whose decided prefix of the lex-leader comparison is already violated
+    (refuted by unit propagation of the lex-leader clauses).  The kept cubes plus these
+    refuted ones form a tautology."""
+    lo = 2 if sym == "hs" else 1
+    W = window(n, L, lo)
+    # hs reflection maps s_i <-> s_{n-i}; mirror maps s_i <-> s_{n-1-i}
+    partner = {i: (n - i if sym == "hs" else n - 1 - i) for i in W}
+    pairs = sorted([(i, partner[i]) for i in W if i < partner[i] and partner[i] in W],
+                   key=lambda p: (p[1] - p[0], p[0]))
+    cubes, dropped = [], []
+    for bits in itertools.product((False, True), repeat=len(W)):
+        s = dict(zip(W, bits))
+        ok = True
+        # under --sym hs, o(1,x,y)=+ makes p1 extend every cup on the left: b-3 positives suffice
+        for sign, L2 in ((False, a - 2), (True, b - 3 if sym == "hs" else b - 2)):
+            run, prev = 0, None
+            for i in W:
+                if s[i] == sign:
+                    run = run + 1 if prev == i - 1 else 1
+                else:
+                    run = 0
+                prev = i
+                if run >= L2:
+                    ok = False
+                    break
+            if not ok:
+                break
+        lits = [O[i, i + 1, i + 2] if s[i] else -O[i, i + 1, i + 2] for i in W]
+        if not ok:
+            dropped.append(lits)
+            continue
+        if sym in ("mirror", "hs"):
+            for i, j in pairs:
+                if s[i] != s[j]:
+                    if s[i] and not s[j]:
+                        ok = False
+                    break
+            if ok and sym == "mirror" and a == b:
+                # y-flip lex-leader: the first variable of the order (the most central s_i) is False
+                first = min(W, key=lambda i: (abs(i - (lo + n - 2) / 2), i))
+                if s[first]:
+                    ok = False
+        (cubes if ok else dropped).append(lits)
+    return W, cubes, dropped
+
+
+def cmd_cubes(args):
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    W, cubes, dropped = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
+    print(json.dumps({"window": W, "cubes": len(cubes), "dropped": len(dropped)}))
+    for c in (cubes if args.list else []) + (dropped if args.list_dropped else []):
+        print(" ".join(map(str, c)))
+
+
+# --------------------------------------------------------------------------------------------
+# Probe: random sample of cubes, capped, + censored extrapolation
+# --------------------------------------------------------------------------------------------
+def lognormal_censored_mle(times, cens, cap):
+    """MLE of (mu, sigma) for log-times with right-censoring at `cap`; crude grid search."""
+    logs = [math.log(max(t, 1e-3)) for t, c in zip(times, cens) if not c]
+    nc = sum(cens)
+    lc = math.log(cap)
+
+    def Phi(x):
+        return 0.5 * math.erfc(-x / math.sqrt(2))
+    best = None
+    for mu10 in range(-60, 141):
+        mu = mu10 / 10
+        for sg10 in range(1, 61):
+            sg = sg10 / 10
+            ll = sum(-math.log(sg) - (x - mu) ** 2 / (2 * sg * sg) for x in logs)
+            if nc:
+                ll += nc * math.log(max(1e-300, 1 - Phi((lc - mu) / sg)))
+            if best is None or ll > best[0]:
+                best = (ll, mu, sg)
+    _, mu, sg = best
+    return mu, sg, math.exp(mu + sg * sg / 2)
+
+
+def cmd_probe(args):
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    W, cubes, _ = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
+    rng = random.Random(args.seed)
+    sample = rng.sample(range(len(cubes)), min(args.sample, len(cubes)))
+    base = dimacs(E)
+    head, body = base.split("\n", 1)
+    print(json.dumps({"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
+                      "len": args.len, "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
+                      "solver": args.solver, "vars": meta["vars"], "clauses": meta["clauses"]}),
+          flush=True)
+
+    def one(ci):
+        c = cubes[ci]
+        text = f"p cnf {E.nv} {len(E.cl) + len(c)}\n" + body + "".join(f"{x} 0\n" for x in c)
+        res, dt, _ = run_solver(text, args.solver, args.cap)
+        rec = {"cube": ci, "result": res, "time": round(dt, 2)}
+        print(json.dumps(rec), flush=True)
+        if args.out:
+            with open(args.out, "a") as fh:
+                fh.write(json.dumps(rec) + "\n")
+        return rec
+    with ThreadPoolExecutor(max_workers=args.jobs) as ex:
+        recs = list(ex.map(one, sample))
+    times = [r["time"] for r in recs]
+    cens = [r["result"] == "TIMEOUT" for r in recs]
+    sats = sum(r["result"] == "SAT" for r in recs)
+    m = len(times)
+    mean = sum(times) / m
+    # bootstrap of the (censored-as-cap) mean: a lower bound when anything is censored
+    bs = sorted(sum(rng.choice(times) for _ in range(m)) / m for _ in range(2000))
+    lo, hi = bs[50], bs[1949]
+    summ = {"summary": True, "solved": m - sum(cens), "timeouts": sum(cens), "sat": sats,
+            "mean_s": round(mean, 2), "median_s": sorted(times)[m // 2], "max_s": max(times),
+            "total_cpu_h_est": round(len(cubes) * mean / 3600, 2),
+            "total_cpu_h_95ci": [round(len(cubes) * lo / 3600, 2), round(len(cubes) * hi / 3600, 2)],
+            "censored_is_lower_bound": any(cens)}
+    if m - sum(cens) >= 5:
+        mu, sg, lm = lognormal_censored_mle(times, cens, args.cap)
+        summ["lognormal_mu_sigma"] = [round(mu, 2), round(sg, 2)]
+        summ["lognormal_total_cpu_h"] = round(len(cubes) * lm / 3600, 2)
+    print(json.dumps(summ), flush=True)
+    if args.out:
+        with open(args.out, "a") as fh:
+            fh.write(json.dumps(summ) + "\n")
+
+
+def cmd_test(rest):
+    cmd = ["uvx", "--quiet", "pytest", os.path.join(HERE, "tests")] + rest
+    os.execvp(cmd[0], cmd)
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "test":
+        cmd_test(sys.argv[2:])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def kabn(p, with_n=True):
+        p.add_argument("k", type=int)
+        p.add_argument("a", type=int)
+        p.add_argument("b", type=int)
+        if with_n:
+            p.add_argument("n", type=int)
+            p.add_argument("--sym", default="mirror", choices=["none", "mirror", "hs"])
+            p.add_argument("--lex", default="full", choices=["full", "consec"])
+    p = sub.add_parser("info"); kabn(p, False); p.set_defaults(f=cmd_info)
+    p = sub.add_parser("encode"); kabn(p); p.add_argument("-o"); p.set_defaults(f=cmd_encode)
+    p = sub.add_parser("solve"); kabn(p)
+    p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
+    p.add_argument("--timeout", type=float, default=600)
+    p.add_argument("--cube", default="")
+    p.add_argument("--witness", action="store_true")
+    p.set_defaults(f=cmd_solve)
+    p = sub.add_parser("cubes"); kabn(p); p.add_argument("--len", type=int, required=True)
+    p.add_argument("--list", action="store_true")
+    p.add_argument("--list-dropped", action="store_true"); p.set_defaults(f=cmd_cubes)
+    p = sub.add_parser("probe"); kabn(p)
+    p.add_argument("--len", type=int, required=True)
+    p.add_argument("--sample", type=int, default=30)
+    p.add_argument("--cap", type=float, default=300)
+    p.add_argument("--jobs", type=int, default=6)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
+    p.add_argument("--out")
+    p.set_defaults(f=cmd_probe)
+    args = ap.parse_args()
+    if getattr(args, "timeout", 0) and args.timeout > 600:
+        raise SystemExit("phase-1 rule: each solver call <= 600 s")
+    if getattr(args, "cap", 0) and args.cap > 600:
+        raise SystemExit("phase-1 rule: each solver call <= 600 s")
+    if getattr(args, "jobs", 1) > 6:
+        raise SystemExit("phase-1 rule: <= 6 parallel solver processes")
+    args.f(args)
+
+
+if __name__ == "__main__":
+    main()
