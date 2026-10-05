@@ -45,7 +45,7 @@ So the set of counterexample signotopes is closed under μ.  This argument is pu
 
 Expected values come from the literature (thresholds hand-computed from the ETV formula, listed literally in `tests/test_controls.py`), never from this tool.  Single runs on the M4 Max, cadical 3.0.1 with HS's options (`--sat --reducetarget=10 --forcephase --phase=0`), mirror break unless noted.  Times were taken while another agent's solver shared the machine.
 
-Raw log: `data/controls-2026-10-05.jsonl`.  The suite (`./es7 test`, 42 tests) runs green in about 75 s.
+Raw log: `data/controls-2026-10-05.jsonl`.  The suite (`./es7 test`, 49 tests incl. the driver's in `tests/test_run.py`) runs green in about 2 min.
 
 | Rung | Source of expectation | n = N (expect SAT) | n = N+1 (expect UNSAT) |
 |---|---|---|---|
@@ -118,7 +118,26 @@ Caveat on the statement: ETV/Baek define caps and cups for point sets with disti
 - Per-subcube cap 1 h.  Any subcube that hits it is refined again on o(b,b+2,b+4) for (−,+,−) as well, rather than being given more time.
 - No proofs on this pass.
 - **Budget: 150 CPU h hard ceiling** (expected ≈ 50).  That is about 12-25 h wall on 6-12 cores while sharing the Mac.
-- Driver work needed first (≈ 1 h, no compute): resumable JSONL bookkeeping, iterate over all subcubes rather than sample, stop on the first SAT and dump the witness.
+- Driver: `./es7 run` (built 2026-10-05, covered by `tests/test_run.py`).  Not launched; launching is Trevor's call.
+
+**Launch** (foreground, as a Claude Code background task, never `nohup`/detached; the driver holds `caffeinate -i -s -w <its pid>` itself):
+
+```
+cd ~/src/es7-ladder && ./es7 run 7 5 6 26 --sym mirror --lex consec --len 16 --refine hs \
+    --cap 3600 --solver cadical --jobs 6 --budget-cpu-hours 150 --run-id run1-P756-n26
+```
+
+- **Status** (any time, from any shell): `./es7 status run1-P756-n26` prints done/total, unsat/sat/timeout counts, unresolved ids, CPU hours spent, and the projected remaining CPU hours (mean so far × remaining) and wall hours (÷ jobs).
+- **Resume** after a stop, a crash or a `kill -9`: `./es7 resume run1-P756-n26 --jobs 6 --budget-cpu-hours 150`.  It reads `runs/run1-P756-n26/config.json` and skips every subcube already in `results.jsonl`.  A `kill -9` loses only the in-flight cubes (and their CPU time goes unaccounted).  Re-running the launch command does the same, and a changed config is refused.  To go past the ceiling, resume with a larger `--budget-cpu-hours`.
+
+How the driver behaves:
+- **Work list**: all 4,500 window cubes, each split on its (+,−,+) occurrences, = 49,582 subcubes (`test_run1_plan_is_the_full_hs_refinement` recounts this from the sign strings).  Order is a fixed seeded shuffle, so the running mean in `status` is an unbiased projection.  Each subcube is the full CNF plus its units, piped to cadical on stdin (no temp files), hard-killed at the cap.
+- **Bookkeeping**: `runs/<run-id>/results.jsonl`, append-only, fsync per line.  Each line holds `id` (`<cube>.<j>`, then `.<j>` per re-refinement), `result` (`unsat`/`sat`/`timeout`, or `aborted`/`error…`, which are re-run on resume), `seconds`, `solver`, `cap`.  `start`/`stop` event lines bracket each session.  A torn last line is skipped.  A `lock` file (flock) refuses a second driver on the same run.
+- **First SAT stops everything**: in-flight solvers are killed, the model goes to `runs/<run-id>/witness-<id>.json`, and `check_witness` runs on it (`witness_ok` in the record).  Re-check with `./es7 check <file>`.  Exit code 10.
+- **Timeouts are refined, never retried**: a subcube that hits the cap is re-split on o(b,b+2,b+4) at every (−,+,−) at b, and the children run next.  If it has no (−,+,−) to split on, or a re-refined child times out too, it is recorded as **unresolved** (listed by `status`).  The verdict stays "open" until the unresolved list is empty, so no UNSAT claim is possible with one outstanding.
+- **Ceiling**: the budget is charged in solver wall-seconds (≥ CPU seconds, since cadical is single-threaded), cumulative over sessions, counting in-flight time.  On reaching it the driver kills the in-flight cubes (logged `aborted`) and stops (exit 2).  SIGTERM/SIGINT stop the same way.
+- **Exit codes**: 0 = every subcube UNSAT; 10 = SAT; 2 = stopped early, or finished with unresolved/errored subcubes.
+- `--jobs` may exceed 6 (up to the CPU count) if Trevor allows more cores (§8.1).
 
 If it ends **SAT**, the witness is a signotope counterexample, checked by `check_witness`.  Next is a realizability test (§5) before saying anything.
 

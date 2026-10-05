@@ -15,6 +15,11 @@ Subcommands (run `./es7 <cmd> -h`):
   solve    K A B N [--sym S] [--solver] [--timeout T] [--cube LITS]
   cubes    K A B N --len L [--sym S]      count / list cubes on consecutive triples
   probe    K A B N --len L --sample M --cap T --jobs J   timing sample + cost extrapolation
+  run      K A B N --len L --run-id R     every subcube, N workers, resumable JSONL, stop on SAT,
+                                          timeouts re-refined, CPU-hour ceiling (docs/PLAN.md §7)
+  resume   R                              continue run R (skips finished subcubes)
+  status   R                              done/total, counts, CPU hours, projection
+  check    WITNESS.json                   re-check a dumped witness independently
   test     [pytest args]                  run the persistent test suite (tests/)
 
 Symmetry modes (--sym):
@@ -416,16 +421,29 @@ def gen_cubes(k, a, b, n, L, sym, O):
     return W, cubes, dropped
 
 
-def refine_cube(cube, O, n):
-    """HS §5 refinement: for every occurrence of the alternating pattern (+,-,+) on contiguous
-    consecutive triples s_i, s_{i+1}, s_{i+2} in the cube, split on o(i, i+2, i+4).  A cube with
-    m occurrences becomes its 2^m extensions, which together cover the cube exactly."""
-    inv = {v: t for t, v in O.items()}
-    sgn = {inv[abs(x)][0]: x > 0 for x in cube}
+def refine_alt(cube, O, n, pattern="+-+", inv=None):
+    """HS §5 refinement, generalised: for every occurrence of `pattern` (e.g. "+-+" or "-+-") on
+    contiguous consecutive triples s_i, s_{i+1}, s_{i+2} decided by the cube, split on
+    o(i, i+2, i+4).  A cube with m occurrences becomes its 2^m extensions, which together cover
+    the cube exactly.  Literals on non-consecutive triples (earlier splits) are ignored when
+    reading the pattern, so a refined cube can be refined again on another pattern."""
+    if inv is None:
+        inv = {v: t for t, v in O.items()}
+    sgn = {}
+    for x in cube:
+        t = inv[abs(x)]
+        if t[2] - t[0] == 2:
+            sgn[t[0]] = x > 0
+    want = [c == "+" for c in pattern]
     split = [O[i, i + 2, i + 4] for i in sorted(sgn)
-             if i + 4 <= n and sgn.get(i) is True and sgn.get(i + 1) is False and sgn.get(i + 2) is True]
+             if i + 4 <= n and [sgn.get(i), sgn.get(i + 1), sgn.get(i + 2)] == want]
     return [cube + [v if bit else -v for v, bit in zip(split, bits)]
             for bits in itertools.product((False, True), repeat=len(split))]
+
+
+def refine_cube(cube, O, n):
+    """HS §5 refinement on (+,-,+) (the pattern HS split on)."""
+    return refine_alt(cube, O, n, "+-+")
 
 
 def cmd_cubes(args):
@@ -512,6 +530,347 @@ def cmd_probe(args):
             fh.write(json.dumps(summ) + "\n")
 
 
+# --------------------------------------------------------------------------------------------
+# Run driver: every subcube, N workers, resumable JSONL, stop on SAT, CPU-hour ceiling
+# --------------------------------------------------------------------------------------------
+# Refinement stages applied to a subcube that hits the per-cube cap, in order.  With
+# --refine hs the starting subcubes already used stage 0, so a timeout moves on to stage 1.
+STAGES = ("+-+", "-+-")
+DONE = ("unsat", "sat", "timeout")          # finished results; anything else is re-run on resume
+CFG_KEYS = ("k", "a", "b", "n", "sym", "lex", "len", "refine", "solver", "cap", "parents",
+            "order", "seed")
+
+
+def run_files(runs_dir, run_id):
+    d = os.path.join(runs_dir, run_id)
+    return d, os.path.join(d, "config.json"), os.path.join(d, "results.jsonl")
+
+
+def read_jsonl(path):
+    """All parseable records.  A kill -9 can leave a torn last line; it is skipped."""
+    recs = []
+    if os.path.exists(path):
+        with open(path) as fh:
+            for line in fh:
+                try:
+                    recs.append(json.loads(line))
+                except json.JSONDecodeError:
+                    pass
+    return recs
+
+
+def summarize(cfg, recs):
+    cube_recs = [r for r in recs if "id" in r]
+    done = {}
+    for r in cube_recs:
+        if r["result"] in DONE:
+            done[r["id"]] = r
+    errors = {r["id"] for r in cube_recs if r["result"].startswith("error")} - set(done)
+    requeued = sum(r.get("requeued", 0) for r in done.values())
+    total = cfg["total_gen0"] + requeued
+    cpu_s = sum(r["seconds"] for r in cube_recs)
+    done_s = [r["seconds"] for r in done.values()]
+    mean = sum(done_s) / len(done_s) if done_s else None
+    starts = [r for r in recs if r.get("event") == "start"]
+    jobs = starts[-1]["jobs"] if starts else None
+    remaining = total - len(done)
+    out = {"run_id": cfg["run_id"], "instance": f"P({cfg['k']},{cfg['a']},{cfg['b']})", "n": cfg["n"],
+           "done": len(done), "total": total, "remaining": remaining,
+           "unsat": sum(r["result"] == "unsat" for r in done.values()),
+           "sat": sum(r["result"] == "sat" for r in done.values()),
+           "timeout": sum(r["result"] == "timeout" for r in done.values()),
+           "requeued_children": requeued,
+           "unresolved": sorted(r["id"] for r in done.values() if r.get("unresolved")),
+           "errors": sorted(errors),
+           "aborted": sum(r["result"] == "aborted" for r in cube_recs),
+           "cpu_hours": round(cpu_s / 3600, 4), "cpu_seconds": round(cpu_s, 3),
+           "mean_s": None if mean is None else round(mean, 2),
+           "projected_remaining_cpu_h": None if mean is None else round(mean * remaining / 3600, 2),
+           "projected_remaining_wall_h": (None if mean is None or not jobs
+                                          else round(mean * remaining / 3600 / jobs, 2)),
+           "jobs": jobs, "sessions": len(starts),
+           # None while a driver runs, or if the last one died without a stop record (kill -9)
+           "last_stop": next((r.get("reason") for r in reversed(recs)
+                              if r.get("event") in ("start", "stop")), None)}
+    out["verdict"] = ("SAT" if out["sat"] else
+                      "UNSAT" if remaining == 0 and not out["unresolved"] and not out["errors"]
+                      else "open")
+    return out
+
+
+def run_items(cfg, O, inv):
+    """The starting work list: (id, lits, next_stage), in run order."""
+    W, cubes, _ = gen_cubes(cfg["k"], cfg["a"], cfg["b"], cfg["n"], cfg["len"], cfg["sym"], O)
+    parents = cfg["parents"] if cfg["parents"] is not None else range(len(cubes))
+    items = []
+    for p in parents:
+        if cfg["refine"] == "hs":
+            subs = refine_alt(cubes[p], O, cfg["n"], STAGES[0], inv)
+            items += [(f"{p}.{j}", c, 1) for j, c in enumerate(subs)]
+        else:
+            items.append((str(p), cubes[p], 0))
+    if cfg["order"] == "shuffle":           # unbiased running mean for `status` projections
+        random.Random(cfg["seed"]).shuffle(items)
+    return W, len(cubes), items
+
+
+def next_split(lits, stage, O, n, inv):
+    """First stage >= `stage` whose pattern actually splits the cube: (stage, children) or None."""
+    while stage < len(STAGES):
+        subs = refine_alt(lits, O, n, STAGES[stage], inv)
+        if len(subs) > 1:
+            return stage, subs
+        stage += 1
+    return None
+
+
+def cmd_run(args):
+    import collections
+    import shutil
+    import threading
+    runs_dir = os.path.abspath(args.runs_dir)
+    d, cfg_path, res_path = run_files(runs_dir, args.run_id)
+    cfg = {"run_id": args.run_id, "k": args.k, "a": args.a, "b": args.b, "n": args.n,
+           "sym": args.sym, "lex": args.lex, "len": args.len, "refine": args.refine,
+           "solver": args.solver, "cap": args.cube_cap,
+           "parents": [int(x) for x in args.parents.split(",")] if args.parents else None,
+           "order": args.order, "seed": args.seed}
+    if args.jobs > (os.cpu_count() or 1):
+        raise SystemExit(f"--jobs {args.jobs} exceeds the {os.cpu_count()} CPUs")
+    if os.path.exists(cfg_path):
+        with open(cfg_path) as fh:
+            old = json.load(fh)
+        diff = {k: (old.get(k), cfg[k]) for k in CFG_KEYS if old.get(k) != cfg[k]}
+        if diff:
+            raise SystemExit(f"run {args.run_id} exists with a different config {diff}; "
+                             f"use `es7 resume {args.run_id}` or a new --run-id")
+    k, a, b, n = cfg["k"], cfg["a"], cfg["b"], cfg["n"]
+    E, O, meta = encode(k, a, b, n, cfg["sym"], cfg["lex"])
+    inv = {v: t for t, v in O.items()}
+    W, n_parent, items = run_items(cfg, O, inv)
+    cfg.update(window=W, parent_cubes=n_parent, total_gen0=len(items),
+               vars=meta["vars"], clauses=meta["clauses"])
+    if args.dry_run:
+        print(json.dumps({k2: cfg[k2] for k2 in cfg if k2 != "parents"} | {"parents": args.parents}))
+        return 0
+    os.makedirs(d, exist_ok=True)
+    import fcntl
+    lock_fh = open(os.path.join(d, "lock"), "a+")      # one driver per run; freed on any exit
+    try:
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock_fh.seek(0)
+        raise SystemExit(f"run {args.run_id} is in use by driver pid {lock_fh.read().strip()}")
+    lock_fh.seek(0)
+    lock_fh.truncate()
+    lock_fh.write(str(os.getpid()))
+    lock_fh.flush()
+    if not os.path.exists(cfg_path):
+        with open(cfg_path + ".tmp", "w") as fh:
+            json.dump(cfg, fh, indent=1)
+        os.replace(cfg_path + ".tmp", cfg_path)
+    recs = read_jsonl(res_path)
+    if os.path.exists(res_path) and os.path.getsize(res_path):
+        with open(res_path, "rb") as fh:
+            fh.seek(-1, os.SEEK_END)
+            torn = fh.read(1) != b"\n"
+        if torn:                           # keep the file append-only: close the torn line
+            with open(res_path, "a") as fh:
+                fh.write("\n")
+    prior = summarize(cfg, recs)
+    if prior["sat"]:
+        print(json.dumps(prior | {"note": "run already found SAT; not resuming"}))
+        return 10
+    done = {r["id"] for r in recs if "id" in r and r["result"] in DONE}
+    children = []
+    for r in recs:                         # rebuild the re-refinement queue from timeout records
+        if "id" in r and r["result"] == "timeout" and r.get("requeued"):
+            subs = refine_alt(r["lits"], O, n, STAGES[r["stage"]], inv)
+            children += [(f"{r['id']}.{j}", c, r["stage"] + 1) for j, c in enumerate(subs)]
+    pending = collections.deque(it for it in children + items if it[0] not in done)
+    budget_s = args.budget_cpu_hours * 3600
+    head, body = dimacs(E).split("\n", 1)
+    body = body.encode()
+    cmd = SOLVERS[cfg["solver"]]("")[:-1]  # no file argument: the solver reads stdin
+
+    lock = threading.Condition()
+    st = {"stop": None, "spent": sum(r["seconds"] for r in recs if "id" in r)}
+    inflight, killed = {}, set()
+    out_fh = open(res_path, "a")
+
+    def emit(rec):
+        rec["t"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        line = json.dumps(rec)
+        out_fh.write(line + "\n")
+        out_fh.flush()
+        os.fsync(out_fh.fileno())
+        print(line, flush=True)
+
+    def kill_all():                         # caller holds the lock
+        for cid, (proc, _) in inflight.items():
+            killed.add(cid)
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def stop(reason):                       # caller holds the lock
+        if st["stop"] is None:
+            st["stop"] = reason
+        kill_all()
+        lock.notify_all()
+
+    def charged(now):
+        return st["spent"] + sum(now - t0 for _, t0 in inflight.values())
+
+    def solve(item):
+        cid, lits, nxt = item
+        data = (f"p cnf {E.nv} {meta['clauses'] + len(lits)}\n".encode() + body
+                + "".join(f"{x} 0\n" for x in lits).encode())
+        t0 = time.time()
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, start_new_session=True)
+        inflight[cid] = (proc, t0)
+        return cid, lits, nxt, data, proc, t0
+
+    def worker():
+        while True:
+            with lock:
+                while st["stop"] is None and not pending and inflight:
+                    lock.wait(0.5)
+                if st["stop"] is not None or not pending:
+                    return
+                if charged(time.time()) >= budget_s:
+                    stop("budget")
+                    return
+                cid, lits, nxt, data, proc, t0 = solve(pending.popleft())
+            try:
+                out, _ = proc.communicate(data, timeout=cfg["cap"])
+                res = {10: "sat", 20: "unsat"}.get(proc.returncode, f"error{proc.returncode}")
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.communicate()
+                out, res = "", "timeout"
+            dt = time.time() - t0
+            with lock:
+                inflight.pop(cid, None)
+                if res.startswith("error") and cid in killed:
+                    res = "aborted"           # killed by the driver (SAT elsewhere, budget, signal)
+                rec = {"id": cid, "result": res, "seconds": round(dt, 3), "solver": cfg["solver"],
+                       "cap": cfg["cap"]}
+                if res == "sat":
+                    model = set()
+                    for line in out.decode().splitlines():
+                        if line.startswith("v "):
+                            model.update(int(x) for x in line[2:].split() if int(x) > 0)
+                    o = {t: (v in model) for t, v in O.items()}
+                    bad = check_witness(k, a, b, n, o)
+                    wpath = os.path.join(d, f"witness-{cid}.json")
+                    with open(wpath, "w") as fh:
+                        json.dump({"k": k, "a": a, "b": b, "n": n, "cube_id": cid, "cube": lits,
+                                   "witness": "".join("+" if o[t] else "-" for t in sorted(O)),
+                                   "witness_ok": not bad, "witness_bad": bad}, fh)
+                    rec.update(lits=lits, witness_ok=not bad, witness_file=wpath)
+                    if bad:
+                        rec["witness_bad"] = bad
+                elif res == "timeout":
+                    rec["lits"] = lits
+                    sp = next_split(lits, nxt, O, n, inv)
+                    if sp is None:
+                        rec["unresolved"] = True
+                    else:
+                        s, subs = sp
+                        rec.update(stage=s, pattern=STAGES[s], requeued=len(subs))
+                        pending.extendleft(reversed([(f"{cid}.{j}", c, s + 1)
+                                                     for j, c in enumerate(subs)]))
+                st["spent"] += dt
+                emit(rec)
+                if res == "sat":
+                    stop("sat")
+                lock.notify_all()
+
+    def on_signal(signum, frame):
+        with lock:
+            stop("interrupted")
+
+    caf = None
+    if not args.no_caffeinate and shutil.which("caffeinate"):
+        caf = subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    with lock:
+        emit({"event": "start", "pid": os.getpid(), "jobs": args.jobs,
+              "budget_cpu_hours": args.budget_cpu_hours, "skipped_done": len(done),
+              "requeued_restored": sum(it[0] not in done for it in children),
+              "pending": len(pending), "cpu_hours_before": round(st["spent"] / 3600, 4)})
+    threads = [threading.Thread(target=worker, daemon=True) for _ in range(args.jobs)]
+    for th in threads:
+        th.start()
+    while any(th.is_alive() for th in threads):
+        with lock:
+            if st["stop"] is None and inflight and charged(time.time()) >= budget_s:
+                stop("budget")
+        time.sleep(0.1)
+    with lock:
+        reason = st["stop"] or "done"
+        emit({"event": "stop", "reason": reason, "cpu_hours": round(st["spent"] / 3600, 4)})
+    out_fh.close()
+    if caf is not None:
+        caf.terminate()
+    summ = summarize(cfg, read_jsonl(res_path))
+    print(json.dumps(summ), flush=True)
+    if summ["sat"]:
+        return 10
+    return 0 if summ["verdict"] == "UNSAT" else 2
+
+
+def load_cfg(runs_dir, run_id):
+    d, cfg_path, res_path = run_files(os.path.abspath(runs_dir), run_id)
+    if not os.path.exists(cfg_path):
+        raise SystemExit(f"no run {run_id} under {runs_dir}")
+    with open(cfg_path) as fh:
+        return json.load(fh), res_path
+
+
+def cmd_resume(args):
+    cfg, _ = load_cfg(args.runs_dir, args.run_id)
+    ns = argparse.Namespace(**{k: cfg[k] for k in ("k", "a", "b", "n", "sym", "lex", "len",
+                                                   "refine", "solver", "order", "seed")})
+    ns.cube_cap = cfg["cap"]
+    ns.parents = ",".join(map(str, cfg["parents"])) if cfg["parents"] is not None else None
+    for k in ("run_id", "runs_dir", "jobs", "budget_cpu_hours", "no_caffeinate"):
+        setattr(ns, k, getattr(args, k))
+    ns.dry_run = False
+    return cmd_run(ns)
+
+
+def cmd_status(args):
+    cfg, res_path = load_cfg(args.runs_dir, args.run_id)
+    s = summarize(cfg, read_jsonl(res_path))
+    print(f"{s['run_id']}: {s['done']}/{s['total']} done (unsat {s['unsat']}, sat {s['sat']}, "
+          f"timeout {s['timeout']}, unresolved {len(s['unresolved'])}, errors {len(s['errors'])}); "
+          f"{s['cpu_hours']} CPU h spent; ~{s['projected_remaining_cpu_h']} CPU h "
+          f"(~{s['projected_remaining_wall_h']} h wall) to go; verdict {s['verdict']}", file=sys.stderr)
+    print(json.dumps(s))
+    return 0
+
+
+def cmd_check(args):
+    with open(args.witness_file) as fh:
+        w = json.load(fh)
+    k, a, b, n = w["k"], w["a"], w["b"], w["n"]
+    ts = list(itertools.combinations(range(1, n + 1), 3))
+    if len(w["witness"]) != len(ts):
+        raise SystemExit(f"witness has {len(w['witness'])} signs, expected C({n},3) = {len(ts)}")
+    o = {t: c == "+" for t, c in zip(ts, w["witness"])}
+    bad = check_witness(k, a, b, n, o)
+    print(json.dumps({"witness_ok": not bad, "witness_bad": bad}))
+    return 0 if not bad else 1
+
+
 def cmd_test(rest):
     cmd = ["uvx", "--quiet", "pytest", os.path.join(HERE, "tests")] + rest
     os.execvp(cmd[0], cmd)
@@ -554,14 +913,47 @@ def main():
     p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
     p.add_argument("--out")
     p.set_defaults(f=cmd_probe)
+
+    def run_opts(p):
+        p.add_argument("--runs-dir", default=RUNS)
+        p.add_argument("--jobs", type=int, default=6)
+        p.add_argument("--budget-cpu-hours", type=float, default=150.0,
+                       help="global ceiling, cumulative over resumes (solver wall-seconds, >= CPU)")
+        p.add_argument("--no-caffeinate", action="store_true",
+                       help="do not hold `caffeinate -i -s -w <pid>` for the run's lifetime")
+    p = sub.add_parser("run", help="all subcubes, resumable; see docs/PLAN.md §7"); kabn(p)
+    p.add_argument("--run-id", required=True)
+    run_opts(p)
+    p.add_argument("--len", type=int, required=True)
+    p.add_argument("--refine", default="hs", choices=["hs", "none"],
+                   help="hs: start from the (+,-,+) refinement of every window cube")
+    p.add_argument("--cap", dest="cube_cap", type=float, default=3600, help="per-subcube seconds")
+    p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
+    p.add_argument("--parents", help="comma-separated window-cube indices (default: all)")
+    p.add_argument("--order", default="shuffle", choices=["shuffle", "natural"])
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--dry-run", action="store_true", help="print the plan (subcube count), solve nothing")
+    p.set_defaults(f=cmd_run)
+    p = sub.add_parser("resume", help="continue a run from its config.json + results.jsonl")
+    p.add_argument("run_id")
+    run_opts(p)
+    p.set_defaults(f=cmd_resume)
+    p = sub.add_parser("status", help="progress of a run")
+    p.add_argument("run_id")
+    p.add_argument("--runs-dir", default=RUNS)
+    p.set_defaults(f=cmd_status)
+    p = sub.add_parser("check", help="re-check a witness file with the independent checker")
+    p.add_argument("witness_file")
+    p.set_defaults(f=cmd_check)
     args = ap.parse_args()
-    if getattr(args, "timeout", 0) and args.timeout > 600:
-        raise SystemExit("phase-1 rule: each solver call <= 600 s")
-    if getattr(args, "cap", 0) and args.cap > 600:
-        raise SystemExit("phase-1 rule: each solver call <= 600 s")
-    if getattr(args, "jobs", 1) > 6:
-        raise SystemExit("phase-1 rule: <= 6 parallel solver processes")
-    args.f(args)
+    if args.cmd in ("solve", "probe"):
+        if getattr(args, "timeout", 0) and args.timeout > 600:
+            raise SystemExit("phase-1 rule: each solver call <= 600 s")
+        if getattr(args, "cap", 0) and args.cap > 600:
+            raise SystemExit("phase-1 rule: each solver call <= 600 s")
+        if getattr(args, "jobs", 1) > 6:
+            raise SystemExit("phase-1 rule: <= 6 parallel solver processes")
+    sys.exit(args.f(args) or 0)
 
 
 if __name__ == "__main__":
