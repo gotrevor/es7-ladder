@@ -416,9 +416,23 @@ def gen_cubes(k, a, b, n, L, sym, O):
     return W, cubes, dropped
 
 
+def refine_cube(cube, O, n):
+    """HS §5 refinement: for every occurrence of the alternating pattern (+,-,+) on contiguous
+    consecutive triples s_i, s_{i+1}, s_{i+2} in the cube, split on o(i, i+2, i+4).  A cube with
+    m occurrences becomes its 2^m extensions, which together cover the cube exactly."""
+    inv = {v: t for t, v in O.items()}
+    sgn = {inv[abs(x)][0]: x > 0 for x in cube}
+    split = [O[i, i + 2, i + 4] for i in sorted(sgn)
+             if i + 4 <= n and sgn.get(i) is True and sgn.get(i + 1) is False and sgn.get(i + 2) is True]
+    return [cube + [v if bit else -v for v, bit in zip(split, bits)]
+            for bits in itertools.product((False, True), repeat=len(split))]
+
+
 def cmd_cubes(args):
     E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
     W, cubes, dropped = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
+    if args.parent is not None:
+        cubes, dropped = refine_cube(cubes[args.parent], O, args.n), []
     print(json.dumps({"window": W, "cubes": len(cubes), "dropped": len(dropped)}))
     for c in (cubes if args.list else []) + (dropped if args.list_dropped else []):
         print(" ".join(map(str, c)))
@@ -452,12 +466,14 @@ def lognormal_censored_mle(times, cens, cap):
 def cmd_probe(args):
     E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
     W, cubes, _ = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
+    if args.parent is not None:          # sample only the HS refinement of one cube
+        cubes = refine_cube(cubes[args.parent], O, args.n)
     rng = random.Random(args.seed)
     sample = rng.sample(range(len(cubes)), min(args.sample, len(cubes)))
     base = dimacs(E)
     head, body = base.split("\n", 1)
     print(json.dumps({"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
-                      "len": args.len, "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
+                      "len": args.len, "parent": args.parent, "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
                       "solver": args.solver, "vars": meta["vars"], "clauses": meta["clauses"]}),
           flush=True)
 
@@ -525,13 +541,16 @@ def main():
     p.set_defaults(f=cmd_solve)
     p = sub.add_parser("cubes"); kabn(p); p.add_argument("--len", type=int, required=True)
     p.add_argument("--list", action="store_true")
-    p.add_argument("--list-dropped", action="store_true"); p.set_defaults(f=cmd_cubes)
+    p.add_argument("--list-dropped", action="store_true")
+    p.add_argument("--parent", type=int, help="list the HS refinement of this cube instead")
+    p.set_defaults(f=cmd_cubes)
     p = sub.add_parser("probe"); kabn(p)
     p.add_argument("--len", type=int, required=True)
     p.add_argument("--sample", type=int, default=30)
     p.add_argument("--cap", type=float, default=300)
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--parent", type=int, help="probe the HS alternating-pattern refinement of this cube")
     p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
     p.add_argument("--out")
     p.set_defaults(f=cmd_probe)

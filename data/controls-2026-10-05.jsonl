@@ -1,0 +1,28 @@
+{"instance": "P(4,4,4)", "n": 4, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.0, "vars": 28, "clauses": 46, "witness_ok": true}
+{"instance": "P(4,4,4)", "n": 5, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 0.0, "vars": 58, "clauses": 108}
+{"instance": "P(5,5,5)", "n": 8, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.0, "vars": 438, "clauses": 1135, "witness_ok": true}
+{"instance": "P(5,5,5)", "n": 9, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 0.0, "vars": 600, "clauses": 1718}
+{"instance": "P(6,5,5)", "n": 14, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.01, "vars": 2604, "clauses": 10933, "witness_ok": true}
+{"instance": "P(6,5,5)", "n": 15, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 0.13, "vars": 2993, "clauses": 13700}
+{"instance": "P(6,5,6)", "n": 15, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.04, "vars": 3411, "clauses": 15271, "witness_ok": true}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 18.29, "vars": 4174, "clauses": 19852}
+{"note": "next 5 ran concurrently (5 processes)"}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "solver": "kissat", "result": "UNSAT", "time": 32.46, "vars": 4174, "clauses": 19852}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "solver": "cadical-default", "result": "UNSAT", "time": 36.08, "vars": 4174, "clauses": 19852}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "solver": "kissat-unsat", "result": "UNSAT", "time": 62.69, "vars": 4174, "clauses": 19852}
+{"instance": "P(6,5,6)", "n": 16, "sym": "none", "solver": "cadical", "result": "UNSAT", "time": 79.62, "vars": 3894, "clauses": 19012}
+{"instance": "P(6,5,6)", "n": 16, "sym": "none", "solver": "kissat", "result": "UNSAT", "time": 101.75, "vars": 3894, "clauses": 19012}
+{"note": "next 4 ran concurrently"}
+{"instance": "P(6,6,6)", "n": 16, "sym": "hs", "solver": "cadical", "result": "SAT", "time": 0.01, "vars": 4638, "clauses": 21882, "witness_ok": true}
+{"instance": "P(6,6,6)", "n": 16, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.02, "vars": 4974, "clauses": 22786, "witness_ok": true}
+{"instance": "P(6,6,6)", "n": 17, "sym": "hs", "solver": "cadical", "result": "UNSAT", "time": 20.28, "vars": 5614, "clauses": 28035}
+{"instance": "P(6,6,6)", "n": 17, "sym": "mirror", "solver": "cadical", "result": "TIMEOUT", "time": 600.01, "vars": 5670, "clauses": 28085}
+{"instance": "P(7,5,6)", "n": 25, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.25, "vars": 16441, "clauses": 118938, "witness_ok": true}
+{"note": "next 4 ran concurrently"}
+{"instance": "P(7,4,7)", "n": 16, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.01, "vars": 3955, "clauses": 18617, "witness_ok": true}
+{"instance": "P(7,5,5)", "n": 20, "sym": "mirror", "solver": "cadical", "result": "SAT", "time": 0.05, "vars": 2928, "clauses": 28651, "witness_ok": true}
+{"instance": "P(7,5,5)", "n": 21, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 0.4, "vars": 2712, "clauses": 32800}
+{"instance": "P(7,4,7)", "n": 17, "sym": "mirror", "solver": "cadical", "result": "UNSAT", "time": 0.4, "vars": 4783, "clauses": 23855}
+{"note": "lex A/B, concurrently"}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "lex": "full", "solver": "cadical", "result": "UNSAT", "time": 21.85, "vars": 4174, "clauses": 19852}
+{"instance": "P(6,5,6)", "n": 16, "sym": "mirror", "lex": "consec", "solver": "cadical", "result": "UNSAT", "time": 23.1, "vars": 3901, "clauses": 19033}

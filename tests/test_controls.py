@@ -146,3 +146,20 @@ def test_dropped_cubes_are_refuted(k, a, b, n, L):
     for c in dropped:
         res = es7("solve", k, a, b, n, "--cube", c, "--timeout", 60)
         assert res["result"] == "UNSAT", (c, res)
+
+
+def test_refinement_splits_each_alternation():
+    """HS §5 refinement.  Cube 1385 of P(7,5,6) n=26 L=16 has window s_5..s_20 with signs
+    -+-++-+-+-+-+-+- : the (+,-,+) pattern starts at window offsets 1,4,6,8,10,12 (counted by
+    hand), so it splits into 2^6 = 64 subcubes, each extending the parent by 6 literals."""
+    r = subprocess.run([ES7, "cubes", "7", "5", "6", "26", "--len", "16", "--list"],
+                       capture_output=True, text=True, timeout=120)
+    parent = r.stdout.splitlines()[1 + 1385].split()
+    assert "".join("+" if int(x) > 0 else "-" for x in parent) == "-+-++-+-+-+-+-+-"
+    r = subprocess.run([ES7, "cubes", "7", "5", "6", "26", "--len", "16", "--parent", "1385", "--list"],
+                       capture_output=True, text=True, timeout=120)
+    lines = r.stdout.splitlines()
+    assert json.loads(lines[0])["cubes"] == 64
+    subs = [x.split() for x in lines[1:]]
+    assert all(s[:16] == parent and len(s) == 22 for s in subs)
+    assert len({tuple(s[16:]) for s in subs}) == 64      # all sign combinations, i.e. a cover

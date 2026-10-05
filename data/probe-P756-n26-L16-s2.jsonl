@@ -14,3 +14,18 @@
 {"cube": 4112, "result": "UNSAT", "time": 1.57}
 {"cube": 2197, "result": "UNSAT", "time": 22.03}
 {"cube": 294, "result": "UNSAT", "time": 6.26}
+{"cube": 1738, "result": "UNSAT", "time": 97.59}
+{"cube": 224, "result": "UNSAT", "time": 38.69}
+{"cube": 2982, "result": "UNSAT", "time": 12.51}
+{"cube": 3808, "result": "UNSAT", "time": 18.23}
+{"cube": 2608, "result": "UNSAT", "time": 18.43}
+{"cube": 3113, "result": "UNSAT", "time": 10.78}
+{"cube": 4306, "result": "UNSAT", "time": 0.86}
+{"cube": 1347, "result": "UNSAT", "time": 2.28}
+{"cube": 1453, "result": "UNSAT", "time": 2.91}
+{"cube": 1934, "result": "UNSAT", "time": 7.12}
+{"cube": 1889, "result": "UNSAT", "time": 13.13}
+{"cube": 1385, "result": "TIMEOUT", "time": 180.01}
+{"cube": 3470, "result": "UNSAT", "time": 48.11}
+{"cube": 3223, "result": "UNSAT", "time": 155.56}
+{"summary": true, "solved": 29, "timeouts": 1, "sat": 0, "mean_s": 23.79, "median_s": 7.12, "max_s": 180.01, "total_cpu_h_est": 29.73, "total_cpu_h_95ci": [13.13, 52.46], "censored_is_lower_bound": true, "lognormal_mu_sigma": [2.0, 1.6], "lognormal_total_cpu_h": 33.22}

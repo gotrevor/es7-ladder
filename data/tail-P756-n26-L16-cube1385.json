@@ -1,0 +1,1 @@
+{"instance": "P(7,5,6)", "n": 26, "sym": "mirror", "solver": "cadical", "result": "TIMEOUT", "time": 600.01, "vars": 18534, "clauses": 139146}
