@@ -14,7 +14,8 @@ Open per Baek–Balko (SoCG 2025): the ETV conjecture is known only for the triv
 ./es7 info 7 5 6                       # threshold and the gon types that need clauses
 ./es7 solve 7 5 6 25                   # SAT control (prints JSON; SAT models are re-checked)
 ./es7 cubes 7 5 6 26 --len 12          # cube count on consecutive-triple window
-./es7 probe 7 5 6 26 --len 12 --sample 12 --cap 240 --jobs 6 --out data/x.jsonl
+./es7 probe 7 5 6 26 --len 16 --sample 30 --cap 180 --jobs 4 --out data/x.jsonl
+./es7 cubes 7 5 6 26 --len 16 --parent 1385   # HS alternating-pattern refinement of one cube
 ./es7 test                             # the known-answer suite (pytest, drives the CLI)
 ```
 

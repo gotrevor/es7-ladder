@@ -45,11 +45,45 @@ So the set of counterexample signotopes is closed under μ.  This argument is pu
 
 Expected values come from the literature (thresholds hand-computed from the ETV formula, listed literally in `tests/test_controls.py`), never from this tool.  Single runs on the M4 Max, cadical 3.0.1 with HS's options (`--sat --reducetarget=10 --forcephase --phase=0`), mirror break unless noted.  Times were taken while another agent's solver shared the machine.
 
-RESULTS_TABLE
+Raw log: `data/controls-2026-10-05.jsonl`.  The suite (`./es7 test`, 42 tests) runs green in about 75 s.
+
+| Rung | Source of expectation | n = N (expect SAT) | n = N+1 (expect UNSAT) |
+|---|---|---|---|
+| P(4,4,4) | g(4)=5 | 4: SAT 0.0 s ✔ | 5: UNSAT 0.0 s ✔ |
+| P(5,5,5) | g(5)=9 | 8: SAT 0.0 s ✔ | 9: UNSAT 0.0 s ✔ |
+| P(6,5,5) | g(6)=17 + ETV Thm 1.5 | 14: SAT 0.01 s ✔ | 15: UNSAT 0.13 s ✔ |
+| P(6,5,6) | g(6)=17 + ETV Thm 1.5 | 15: SAT 0.04 s ✔ | 16: **UNSAT 18.3 s** ✔ (no break: 79.6 s) |
+| P(6,6,6) = g(6) | Szekeres–Peters 2006 | 16: SAT 0.02 s ✔ | 17: **UNSAT 20.3 s with `--sym hs`** ✔; x-sorted + mirror + y-flip: **TIMEOUT at 600 s** |
+| P(7,4,7) | Baek's theorem P(n,4,n) | 16: SAT 0.01 s ✔ | 17: UNSAT 0.4 s ✔ |
+| P(7,5,5) | cups-caps (k ≥ a+b−3) | 20: SAT 0.05 s ✔ | 21: UNSAT 0.4 s ✔ |
+| **P(7,5,6)** | ETV lower bound only | 25: SAT 0.25 s ✔ | 26: **open**, see §4 |
+
+All SAT models pass the independent checker.
+
+Readings:
+- The SAT side sits exactly at the ETV value on every rung, so the encoding is not over-constrained.
+- **g(6).**  With HS's projective break, `--sym hs` reproduces HS's own number (their O4 encoding without cubes: 17.4 s, HS §6.1).  The x-sorted encoding with its only valid breaks cannot do g(6) in 10 min.  So the projective break is worth > 30× on a pure gon problem, and that factor is **not available** to P(7,5,6).  g(6) is the wrong proxy for P(7,5,6), though.  At a = b = k the cap/cup bounds add nothing beyond the gon clauses, while for P(7,5,6) the forbidden 5-cap/6-cup cuts the gon block to a single type and propagates hard.  The proxies that share P(7,5,6)'s structure (P(6,5,6), P(7,4,7)) are fast.
+- **Mirror break.**  It is worth about 4× on P(6,5,6) (18.3 s vs 79.6 s; the unbroken run shared the CPU with 4 others, so the true factor is roughly 2-4×).  Full lex-leader vs consecutive-triples-only (`--lex consec`) makes no measurable difference (21.9 s vs 23.1 s), so use `consec`, which matches the Lean lemma.
+- **Solver.**  cadical 3.0.1 with HS's options beats default cadical (36 s) and kissat (32 s; 63 s with `--unsat`) on P(6,5,6)@16 (concurrent runs).
 
 ## 4. P(7,5,6) at n = 26: cost extrapolation
 
-COST_SECTION
+Cubes: window of L consecutive triples centred at s_12/s_13.  At L = 16 there are **4,500 kept cubes** (of 65,536 patterns).  Each cube is a full instance (18,534 vars, 139,146 clauses) with the cube as units.  Times were taken with 4-6 concurrent jobs while another agent's solver shared the machine, so they are pessimistic for a clean run.
+
+| Probe | Cubes | Sample | Cap | Solved / timeouts | Mean (censored at cap) | Total, censored-mean | Total, censored-lognormal MLE |
+|---|---|---|---|---|---|---|---|
+| L=12, seed 1 | 504 | 12 | 240 s | 8 / 4 | 141.5 s | ≥ 19.8 CPU h | 68 CPU h |
+| L=16, seed 2 | 4,500 | 30 | 180 s | 29 / 1 | 23.8 s | ≥ 29.7 CPU h | 33 CPU h |
+| L=16, seed 4 | 4,500 | 30 | 180 s | 28 / 2 | 38.2 s | ≥ 47.8 CPU h | 70 CPU h |
+| **L=16 pooled** (60) | 4,500 | 60 | 180 s (one re-run at 600 s, still TIMEOUT) | 57 / 3 | 38.0 s | **≥ 47.5 CPU h** (bootstrap 95%: 26-78) | **55 CPU h** (σ ±0.2 → 41-77) |
+
+No sampled cube was SAT (0 of 84 including the refinement sample).
+
+**The tail is the alternating pattern, as HS found.**  Sorting the 60 L=16 cubes by time, the three timeouts are exactly the cubes with the most (+,−,+) and (−,+,−) occurrences in the window (10-12, against a median of about 5).  The hardest one, cube 1385 (`-+-++-+-+-+-+-+-`), did not finish in 600 s.  HS's refinement (§5: split on o(b,b+2,b+4) at every (+,−,+) at b; `refine_cube`, `--parent`) turns it into 64 subcubes.  A random 12 of these solved in 0.03-20.3 s, mean 4.4 s, so the whole parent is ≈ 285 CPU s (12/64 sampled; 95% bootstrap 72-540 s).  That is a super-linear speedup on the worst cube, so refinement should *lower* the total, not just flatten it.  Full refinement of the L=16 split gives **49,582 subcubes** (multiplicity histogram m: 0:118, 1:532, 2:1126, 3:1309, 4:939, 5:387, 6:84, 7:5).
+
+**Estimate for P(7,5,6) at n = 26: ≈ 50 CPU h, plausible range 25-150 CPU h** (70% confidence that the true cost lands in that range).  The lower end is the censored sample mean.  The upper end allows tail mass that 60 samples cannot see (lognormal σ ≈ 1.6 is heavy).  On 6 cores that is about 4-25 h wall; on 12 cores, 2-12 h.  The ladder's next rungs are not priced here.  ES(7) itself is priced only by the lower bound below.
+
+**Secondary milestone (ES(7) via the HS encoding).**  `./es7 probe 7 7 7 33 --sym hs --len 22`: 673,835 cubes, and **8 of 8 sampled cubes timed out at 120 s** (`data/probe-ES7-hs-n33-L22-s3.jsonl`).  With 0/8 solved, at 95% confidence at least 69% of cubes exceed 120 s (1 − 0.05^(1/8) = 0.31 is the most that can be fast).  So ES(7) at ℓ = 22 costs **≥ 15,000 CPU h** (95% lower bound; ≥ 22,000 CPU h if the sample is representative).  It is very likely far more, since no cube finished.  That is consistent with the 10⁵-10⁷ CPU h guess in the feasibility note, and it rules out a single-Mac ES(7) run.
 
 ## 5. Realizability risk
 
@@ -79,8 +113,25 @@ Caveat on the statement: ETV/Baek define caps and cups for point sets with disti
 
 ## 7. Recommended next step
 
-NEXT_STEP
+**Run 1, answer only: P(7,5,6) at n = 26.**
+- `--sym mirror --lex consec`, L = 16, full HS refinement (49,582 subcubes), cadical with HS's options.
+- Per-subcube cap 1 h.  Any subcube that hits it is refined again on o(b,b+2,b+4) for (−,+,−) as well, rather than being given more time.
+- No proofs on this pass.
+- **Budget: 150 CPU h hard ceiling** (expected ≈ 50).  That is about 12-25 h wall on 6-12 cores while sharing the Mac.
+- Driver work needed first (≈ 1 h, no compute): resumable JSONL bookkeeping, iterate over all subcubes rather than sample, stop on the first SAT and dump the witness.
+
+If it ends **SAT**, the witness is a signotope counterexample, checked by `check_witness`.  Next is a realizability test (§5) before saying anything.
+
+If it ends **UNSAT**, Run 2 makes the certificate:
+- the same cubes with `cadical --lrat`, checked on the fly (cake_lpr) and discarded, plus a cube-tautology check;
+- by HS's ratio (180 TB LRAT for 17,300 CPU h, ≈ 10 GB per CPU h) proofs would be ~0.5 TB if stored, so check-and-discard is mandatory;
+- budget about 2-3× Run 1.
+
+Then start the Lean bridge (§6).
 
 ## 8. Decisions for Trevor
 
-DECISIONS
+1. **Authorize Run 1** (≤ 150 CPU h, answer only), and say whether it may use more than 6 cores when the other agent is idle.
+2. **Outreach to Baek/Balko** on novelty before any claim (yours).
+3. **Proof plan**: whether Run 2 (LRAT, check-and-discard) is wanted at all, or only after a Lean port of EmptyHexagonLean is under way.
+4. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).
