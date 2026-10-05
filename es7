@@ -711,7 +711,9 @@ def cmd_run(args):
             killed.add(cid)
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):
+                # macOS answers EPERM, not ESRCH, for a group already reaped/zombied, e.g. when
+                # the task runner's SIGTERM hit the whole process group first (2026-10-05).
                 pass
 
     def stop(reason):                       # caller holds the lock
