@@ -1,6 +1,6 @@
 # PLAN: P(7,5,6) by SAT
 
-Goal: prove **P(7,5,6)**: every 26 points in general position with distinct x-coordinates contain a convex 7-gon, a 5-cap, or a 6-cup.  It is the bottom open rung of the ETV ladder toward ES(7)=33 (README).  Novelty: Baek–Balko (SoCG 2025) list the ETV conjecture as known only for k ≥ a+b−3 and for a or b = 4; P(7,5,6) has k = 7 < a+b−3 = 8.  ⚠️ Confirming with Baek/Balko that nobody has run it unpublished is Trevor's outreach, not done here.
+Goal: prove **P(7,5,6)**: every 26 points in general position with distinct x-coordinates contain a convex 7-gon, a 5-cap, or a 6-cup.  It is the bottom open rung of the ETV ladder toward ES(7)=33 (README).  Novelty: Baek–Balko (SoCG 2025) list the ETV conjecture as known only for k ≥ a+b−3 and for a or b = 4; P(7,5,6) has k = 7 < a+b−3 = 8.  Novelty beyond that literature check is not a milestone: it will come out in the wash.
 
 Phase 1 (this document) is prep: encoding, symmetry break, controls, cost.  The big run is a separate authorization.
 
@@ -151,6 +151,6 @@ Then start the Lean bridge (§6).
 ## 8. Decisions for Trevor
 
 1. **Authorize Run 1** (≤ 150 CPU h, answer only), and say whether it may use more than 6 cores when the other agent is idle.
-2. **Outreach to Baek/Balko** on novelty before any claim (yours).
+2. *(withdrawn 2026-10-05: no author outreach; novelty is a `papers followups` literature check, not an email.)*
 3. **Proof plan**: whether Run 2 (LRAT, check-and-discard) is wanted at all, or only after a Lean port of EmptyHexagonLean is under way.
 4. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).
