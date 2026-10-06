@@ -4,7 +4,7 @@ A SAT attack on the first open rung of the Erdős–Tuza–Valtr (ETV) ladder to
 
 > **P(7,5,6):** every 26 points in general position (distinct x-coordinates) contain a convex 7-gon, a 5-cap, or a 6-cup.
 
-Open per Baek–Balko (SoCG 2025): the ETV conjecture is known only for the trivial triples (k ≥ a+b−3) and when a or b equals 4.  By ETV Theorem 1.5, P(7,7,7) = ES(7) implies every k=7 rung, so the rungs P(7,5,6) [26] ⇐ P(7,5,7) [27] ⇐ P(7,6,6) [31] ⇐ P(7,6,7) [32] ⇐ P(7,7,7) [33] are genuine weakenings that climb toward ES(7).
+Open per Baek–Balko (SoCG 2025): the ETV conjecture is known only for the trivial triples (k ≥ a+b−3) and when a or b equals 4.  By ETV Theorem 1.5 (P(7,a,b) ⇒ P(7,a′,b′) for a′ ≤ a, b′ ≤ b, at the thresholds), P(7,7,7) = ES(7) implies every k=7 rung.  Above P(7,5,6) [26] the next open rungs are P(7,5,7) [27] and P(7,6,6) [31], which are incomparable; both sit below P(7,6,7) [32] < P(7,7,7) [33] (docs/PLAN.md §9).
 
 **Phase 1 (this commit range) is prep only:** encoding, symmetry break with written soundness arguments, known-answer controls as a persistent test suite, and short timing probes to price the real run.  No long runs.  See [docs/PLAN.md](docs/PLAN.md) for the encoding, soundness arguments, control results, cost extrapolation and the recommended next run.
 
@@ -31,6 +31,8 @@ Solvers: `cadical` (brew, run with Heule–Scheucher's options) and `kissat` bin
 - `runs/<run-id>/`: a run's config, append-only results JSONL and any witness (git-ignored).
 - `data/`: probe results (JSONL, one record per cube, summary last).
 - `docs/PLAN.md`: the record.
+- `analysis/`: read-only analysis of a run (`hardness.py`) and the paired split experiment (`split_experiment.py`); docs/PLAN.md §10.
+- `lean/`: the Lean statements (P k a b n in ℝ², thresholds, k=7 rungs, literature Props); `LEAN_NUM_THREADS=2 lake build`.
 - `docs/GPU.md`, `gpu/`, `tests/test_gpu.py`: why the GPU does not help (prototypes + measurements; verdict: not worth it).
 
 License: Apache-2.0.

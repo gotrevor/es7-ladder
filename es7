@@ -43,6 +43,7 @@ from concurrent.futures import ThreadPoolExecutor
 from math import comb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+T_START = time.time()                       # `probe --deadline` counts from process start
 RUNS = os.path.join(HERE, "runs")
 
 
@@ -499,7 +500,7 @@ def cmd_probe(args):
                       "deadline": args.deadline,
                       "solver": args.solver, "vars": meta["vars"], "clauses": meta["clauses"]}),
           flush=True)
-    t_end = None if args.deadline is None else time.time() + args.deadline
+    t_end = None if args.deadline is None else T_START + args.deadline
 
     def one(ci):
         c = cubes[ci]
@@ -943,7 +944,9 @@ def main():
     p.add_argument("--refine", default="none", choices=["none", "hs"],
                    help="hs: sample from all (+,-,+)-refined subcubes (the unit `es7 run --refine hs` solves)")
     p.add_argument("--deadline", type=float,
-                   help="wall seconds for the whole probe: later calls get min(cap, time left)")
+                   help="wall seconds for the whole probe, from process start (encoding included): "
+                        "each call gets min(cap, time left); use this, not `timeout`, which would "
+                        "orphan the solvers (they run in their own sessions)")
     p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
     p.add_argument("--out")
     p.set_defaults(f=cmd_probe)

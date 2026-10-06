@@ -89,6 +89,13 @@ example : etvThreshold 7 6 7 = 32 := by decide
 example : etvThreshold 7 7 7 = 33 := by decide   -- 2^5 + 1, Erdős–Szekeres for k = 7
 example : etvThreshold 7 4 7 = 17 := by decide   -- Baek's P(n,4,n) at n = 7
 example : etvThreshold 7 5 5 = 21 := by decide   -- = C(6,3) + 1, cups-caps
+example : etvThreshold 7 4 5 = 11 := by decide   -- = C(5,2) + 1, cups-caps
+example : etvThreshold 7 5 4 = 11 := by decide
+example : etvThreshold 7 4 6 = 16 := by decide   -- = C(6,2) + 1, cups-caps
+example : etvThreshold 7 6 4 = 16 := by decide
+example : etvThreshold 7 7 4 = 17 := by decide
+example : etvThreshold 7 7 5 = 27 := by decide
+example : etvThreshold 7 7 6 = 32 := by decide
 example : etvThreshold 6 6 6 = 17 := by decide   -- Szekeres–Peters
 example : etvThreshold 6 5 6 = 16 := by decide
 

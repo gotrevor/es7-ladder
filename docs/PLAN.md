@@ -157,3 +157,122 @@ Then start the Lean bridge (§6).
 5. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).
 
 **Standing constraint (Trevor, 2026-10-05): no cloud CPUs.**  Everything runs on the one Mac; "keep grinding as feasible".  Priority after Run 1 is climbing the ladder (price + run the next rung), not the Run-2 LRAT certificate, which is a publish-tier concern.
+
+## 9. Next rung (prepared 2026-10-05; nothing here runs before Run 1 finishes)
+
+### 9.1 The k = 7 rungs
+
+Sources: Baek, arXiv 2206.04260v2 (`~/personal/papers/erdos-tuza-valtr-convex-polygons.pdf`) and Baek–Balko, SoCG 2025 (`baek-balko-2025-erdos-szekeres-signotopes.pdf`).
+- A triplet is 2 ≤ a, b ≤ k ≤ a+b−2 (Baek Def. 1.3, p. 1; BB's set T, p. 13:3).  So at k = 7 the rungs with 4 ≤ a, b ≤ 7 are those with a+b ≥ 9, and (7,4,4) is not one.
+- Known cases: k ≥ a+b−3 follows from the cups-caps theorem (Baek p. 2, below Thm 1.7; BB p. 13:3 "known to be true only in the trivial case k ≥ a+u−3").  a or b = 4 is Baek's Thm 1.6 (p. 2) plus the y-flip (BB p. 13:3 "Baek proved it when a or u equals 4").
+- Order: ETV Thm 1.5 (Baek p. 2) says P(k,a,b) ⇒ P(k,a',b') for a' ≤ a, b' ≤ b.  It is a statement *at the thresholds*, so it is not the trivial subset argument.
+- Mirror: (x,y) ↦ (x,−y) swaps caps and cups and preserves gons, so P(k,a,b) ≡ P(k,b,a).  The literature is silent on this because it is immediate.  In Lean it is `P_symm` (stated, proof deferred).
+
+Thresholds by hand: N(7,a,b) = Σ_{i=7−b}^{a−2} C(5,i), with C(5,·) = 1, 5, 10, 10, 5, 1.
+
+| (a,b) ≡ mirror | Σ | N+1 | status |
+|---|---|---|---|
+| (4,5) ≡ (5,4) | C(5,2) = 10 | 11 | known (cups-caps; k = a+b−2) |
+| (4,6) ≡ (6,4) | 5+10 = 15 | 16 | known (cups-caps; k = a+b−3) |
+| (5,5) | 10+10 = 20 | 21 | known (cups-caps; k = a+b−3) |
+| (4,7) ≡ (7,4) | 1+5+10 = 16 | 17 | known (Baek Thm 1.6) |
+| **(5,6) ≡ (6,5)** | 5+10+10 = 25 | **26** | **open: Run 1** |
+| **(5,7) ≡ (7,5)** | 1+5+10+10 = 26 | **27** | open |
+| **(6,6)** | 5+10+10+5 = 30 | **31** | open |
+| (6,7) ≡ (7,6) | 1+5+10+10+5 = 31 | 32 | open |
+| (7,7) | 2⁵ = 32 | 33 | open (ES(7)) |
+
+The open rungs form a Hasse diagram, up to mirror: (5,6) < (5,7) and (5,6) < (6,6), then (5,7), (6,6) < (6,7) < (7,7).  **(5,7) and (6,6) are incomparable** (7 > 6).  The README's chain "(5,6) ⇐ (5,7) ⇐ (6,6)" was wrong and is fixed.  So the **minimal open rungs strictly above P(7,5,6) are P(7,5,7) at 27 and P(7,6,6) at 31**.  Proving either one implies P(7,5,6) through Thm 1.5 (`P_7_5_6_of_P_7_5_7`, `P_7_5_6_of_P_7_6_6` in `lean/ES7Ladder/Ladder.lean`).
+
+Novelty check (2026-10-05): `papers followups 2206.04260` lists only the journal version of BB (JCTA 2026) and Damásdi–Dong–Scheucher 2023 (saturation).  Neither claims a new ETV case.
+
+### 9.2 Encoding facts and controls (done; single core)
+
+| Rung | n | gon types (`./es7 info`) | CNF vars / clauses | sym | L=16 window cubes → HS subcubes | L=18 | L=20 |
+|---|---|---|---|---|---|---|---|
+| P(7,5,6) | 26 | (4,5) | 17,246 / 135,282 | mirror | 4,500 → 49,582 | | |
+| P(7,5,7) | 27 | (3,6), (4,5) | 21,869 / 174,134 | mirror | 6,890 → 68,318 | 21,916 → 303,200 | 69,719 → 1,344,217 |
+| P(7,6,6) | 31 | (4,5), (5,4) | 33,803 / 308,778 | mirror + y-flip (a = b) | 5,362 → 38,170 | 18,052 → 171,653 | 60,939 → 777,214 |
+
+- Gon types by hand: for P(7,5,7), α ≤ 4 and β ≤ 6 with α+β = 9 give (3,6) and (4,5).  For P(7,6,6), α, β ≤ 5 give (4,5) and (5,4).  Both are asserted in `test_gon_types_next_rungs`.
+- **SAT at N, as the ETV lower bound requires**: P(7,5,7)@26 SAT in 1.3 s, P(7,6,6)@30 SAT in 3.0 s.  Both witnesses pass `check_witness`.  Both are now in `tests/test_controls.py`, under both `--sym none` and `--sym mirror`.
+
+### 9.3 Pricing probes: run these once Run 1 is done
+
+Each probe samples from the HS-refined subcubes, the unit `es7 run --refine hs` actually solves (`probe --refine hs`, added 2026-10-05).  This sampling is unbiased (total ≈ population × mean) and censored less than parent-level sampling.  `--deadline` bounds the whole probe, encoding included.  sample × cap / jobs ≤ deadline, so the deadline only binds if setup is slow.  Do **not** wrap a probe in `timeout`: the solvers run in their own sessions and would be orphaned.
+
+```
+cd ~/src/es7-ladder
+# P(7,5,7) at 27: the cheaper next rung.  Two seeds, 72 samples.
+./es7 probe 7 5 7 27 --sym mirror --lex consec --len 16 --refine hs --sample 36 --cap 90 \
+    --jobs 6 --deadline 570 --seed 1 --out data/probe-P757-n27-L16hs-s1.jsonl
+./es7 probe 7 5 7 27 --sym mirror --lex consec --len 16 --refine hs --sample 36 --cap 90 \
+    --jobs 6 --deadline 570 --seed 2 --out data/probe-P757-n27-L16hs-s2.jsonl
+# P(7,6,6) at 31: expected much harder (n = 31, two gon types).  First a lower bound at L=16 ...
+./es7 probe 7 6 6 31 --sym mirror --lex consec --len 16 --refine hs --sample 24 --cap 120 \
+    --jobs 6 --deadline 570 --seed 1 --out data/probe-P766-n31-L16hs-s1.jsonl
+# ... and if half or more of those time out, the finer split (setup is slower, so less deadline):
+./es7 probe 7 6 6 31 --sym mirror --lex consec --len 20 --refine hs --sample 24 --cap 120 \
+    --jobs 6 --deadline 480 --seed 1 --out data/probe-P766-n31-L20hs-s1.jsonl
+```
+
+How to read the probes:
+- `total_cpu_h_est` is the censored mean, a lower bound whenever `censored_is_lower_bound` is true.  `lognormal_total_cpu_h` is the point estimate, as in §4.
+- Run 1 is the yardstick: its probe said ≈ 50 CPU h (25-150), and the run itself is tracking ≈ 72 CPU h.
+- If P(7,5,7) prices under about 300 CPU h (≈ 2 days on 6 cores), its run is the next authorization, with the same driver:
+  ```
+  ./es7 run 7 5 7 27 --sym mirror --lex consec --len 16 --refine hs --cap 3600 --solver cadical \
+      --jobs 6 --budget-cpu-hours <2x probe estimate> --run-id run-P757-n27
+  ```
+- If P(7,6,6) at L=20 still times out on most samples, it is out of single-Mac reach for now.  Record the lower bound, as for ES(7) in §4.
+
+### 9.4 Lean record
+
+`lean/` (Lean v4.34.0, mathlib CoW-linked from `~/.lake-base/4.34.0`, `LEAN_NUM_THREADS=2 lake build` green) states:
+- `P k a b n` geometrically: ℝ², no three collinear, distinct x; caps and cups as graphs of concave and convex functions; convex position via `convexHull`.
+- `etvThreshold` (all table values checked by `decide`), and sanity examples: a 3-cap, a 3-cup, a non-cap, general position and its failure.
+- The literature as cited `Literature.*` Props: cups-caps, Baek, the ETV lower bound, ETV Thm 1.5 and Szekeres–Peters.
+- The known k = 7 rungs, proved from those Props.
+- `P_7_5_6` (~90%), `P_7_5_7` (~85%) and `P_7_6_6` (~80%) as `sorry` with evidence, plus the Thm-1.5 wiring.
+
+## 10. Cubing analysis of Run 1 (read-only, 2026-10-05)
+
+`analysis/hardness.py run1-P756-n26` covers 20,223 finished subcubes (29.2 CPU h):
+- Mean 5.2 s, median 0.40 s, max 303 s.
+- Subcubes > 10 s are 14.6% of the count and carry 72.9% of the time.  Those > 60 s are 0.9% and carry 16.9%.  None reached the 1 h cap.
+
+**What predicts hardness: the number of cup signs, not alternation.**  Spearman ρ against time:
+
+| Predictor | ρ |
+|---|---|
+| (+) consecutive triples in the window | −0.36 |
+| split variables o(i,i+2,i+4) set to + | −0.37 |
+| **their sum** (`score`) | **−0.49** |
+| (−,+,−) count | +0.19 |
+| sign changes | +0.17 |
+| (+,−,+) count | −0.12 |
+| longest alternating run | +0.04 |
+
+- Subcubes with score ≤ 10 are 37% of the count and carry 63% of the time.  Those with score ≥ 13 average 0.04-0.7 s.
+- The HS alternation signal that found cube 1385 is real but weak once the (+,−,+) split has been applied.  Cap-heavy cubes are the slow ones.  This fits the problem's asymmetry: a 6-cup needs 4 consecutive +, a 5-cap only 3 consecutive −, so cup-heavy cubes hit the cup bound and propagate fast.
+
+**Does splitting predicted-hard cubes further cut the tail?  No: measured, not assumed.**  `analysis/split_experiment.py` re-solves a finished subcube and all children of a candidate extra split side by side on 2 cores, so both see the same load (`data/split-P756-n26-*.jsonl`):
+
+| Sample | Baseline | (−,+,−) pre-split | Window +2 (s₄, s₂₁) |
+|---|---|---|---|
+| 5 subcubes, Run-1 time 15-60 s | 144.4 s | 171.8 s (×1.19) | 124.8 s (×0.86) |
+| 3 subcubes, Run-1 time 60-300 s | 224.1 s | 234.2 s (×1.04) | 254.5 s (×1.14) |
+| **pooled 8** | 368.5 s | 406.0 s (**×1.10**) | 379.4 s (**×1.03**) |
+
+The same test one level up compares 3 unrefined parents (Run-1 sums 30-120 s) with their (+,−,+) refinement: 248.7 s against 231.4 s (×0.93).
+
+**Finding.**  At Run 1's granularity the cube split sits on a cost plateau.
+- Extra splits only redistribute the work: no super-linear gain is left.  Per-pair ratios run 0.61-1.58 and the pooled ratios are 0.93-1.10.
+- The one super-linear win on record is the outlier parent 1385 (> 600 s → ≈ 285 s refined, §4).
+- So a predicted-hard pre-split rule is estimated at **≈ 0% (−10% to +15%) of Run 1's total**.  It is **not implemented**.
+- Re-measured baselines differ from Run 1's own times by up to 2× under the shared load, which bounds how fine any timing-based rule can be.
+
+Consequences for the next rung:
+1. Keep eager HS refinement, which costs the same as no refinement and caps the outliers, with timeouts re-refined by the driver.  Price in subcube units (`probe --refine hs`).
+2. If a probe's variance is the problem, stratify the sample by `score`, the one strong a-priori predictor.  Rebuild `score` per rung, because the cap/cup asymmetry flips with a ↔ b.
+3. Any real speed-up has to come from the encoding or symmetry, not the cube split.
