@@ -276,3 +276,5 @@ Consequences for the next rung:
 1. Keep eager HS refinement, which costs the same as no refinement and caps the outliers, with timeouts re-refined by the driver.  Price in subcube units (`probe --refine hs`).
 2. If a probe's variance is the problem, stratify the sample by `score`, the one strong a-priori predictor.  Rebuild `score` per rung, because the cap/cup asymmetry flips with a ↔ b.
 3. Any real speed-up has to come from the encoding or symmetry, not the cube split.
+
+**Run 1 result (2026-10-06 06:3x): UNSAT.**  All 49,582 subcubes UNSAT, 82.0 CPU h (sessions: 12 jobs, then 6), 0 timeouts, 0 unresolved, no SAT.  P(7,5,6) holds at 26 for x-sorted signotopes, hence for point sets with distinct x (answer-only; no LRAT).  Lean: `P_7_5_6` docstring updated, `sorry` stands.

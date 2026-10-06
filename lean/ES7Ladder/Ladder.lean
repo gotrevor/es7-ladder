@@ -52,15 +52,17 @@ theorem P_7_4_7 (h : baek2022) : P 7 4 7 17 := fun S hS hgp hx =>
 /-- `P(7,7,4)` at 17: Baek's rung reflected (`P_symm`). -/
 theorem P_7_7_4 (h : baek2022) : P 7 7 4 17 := (P_symm 7 4 7 17).1 (P_7_4_7 h)
 
-/-- **Conjecture `P(7,5,6)` at 26** (the first open k = 7 rung; believed, confidence ~90%).
+/-- **`P(7,5,6)` at 26, settled by SAT 2026-10-06; no checked certificate yet** (confidence ~97%: the
+residual doubt is encoding/driver bugs, since neither an LRAT proof nor this reduction is checked).
 
 *Evidence.*  `es7` encodes "an `x`-sorted signotope on `n` points with no convex 7-gon, no
 5-cap and no 6-cup" as CNF (`docs/PLAN.md` §1-2: signotope axioms, cap/cup chains, the single
 gon type (4,5), mirror lex-leader).  The encoding reproduces every known-answer control
 exactly at `N` (SAT, model re-checked independently) and `N + 1` (UNSAT): P(4,4,4), P(5,5,5),
 P(6,5,5), P(6,5,6), P(6,6,6) = Szekeres–Peters, P(7,4,7) = Baek, P(7,5,5) = cups-caps; and
-it is SAT at n = 25, matching the ETV lower bound.  Run 1 (`runs/run1-P756-n26`, all 49,582
-HS-refined subcubes, cadical) has found only UNSAT subcubes so far (`./es7 status`).
+it is SAT at n = 25, matching the ETV lower bound.  **Run 1 (`runs/run1-P756-n26`): all 49,582
+HS-refined subcubes UNSAT** (cadical 3.0.1, 82 CPU h, 0 timeouts, 0 unresolved, finished
+2026-10-06; `./es7 status run1-P756-n26`).  No proof was logged, so the `sorry` stands.
 
 *Argument.*  Points sorted by `x` induce orientations `o(i,j,l)` satisfying the signotope
 axioms; caps/cups are monotone sign paths of consecutive triples and a convex 7-gon is an
