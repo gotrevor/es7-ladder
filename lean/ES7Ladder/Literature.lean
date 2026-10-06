@@ -52,6 +52,18 @@ def etvMonotone : Prop :=
   ∀ k a b a' b' : ℕ, IsTriplet k a b → IsTriplet k a' b' → a' ≤ a → b' ≤ b →
     P k a b (etvThreshold k a b) → P k a' b' (etvThreshold k a' b')
 
+/-- **Erdős–Szekeres lower bound (1960/61)**: for every `n ≥ 3` there are `2^(n-2)` points in
+general position with distinct `x`-coordinates and no `n` points in convex position, i.e.
+`f(n) ≥ 2^(n-2) + 1`.  P. Erdős, G. Szekeres, *On some extremum problems in elementary
+geometry*, Ann. Univ. Sci. Budapest. Eötvös Sect. Math. 3-4 (1960/61), 53-62, §2 (explicit
+coordinates; read from the Rényi archive scan `p_erdos/1960-09.pdf`); inaccuracies corrected by
+Kalbfleisch–Stanton, Utilitas Math. 47 (1995) (per Morris–Soltan, Bull. AMS 37 (2000), §2.3).
+The `a = b = k = n` case of `etvLowerBound` (`LowerBound.esLowerBound_of_etvLowerBound`).
+Pricing of a Lean proof: `docs/LOWER-BOUND.md`. -/
+def esLowerBound : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∃ S : Finset (ℝ × ℝ), S.card = 2 ^ (n - 2) ∧
+    GeneralPosition S ∧ DistinctX S ∧ ¬ HasConvexGon S n
+
 /-- **Szekeres–Peters (2006)**: every 17 points in general position contain a convex hexagon,
 i.e. `ES(6) = 17`.  [BB] p. 13:2.  Stated as `P 6 6 6 17` (a 6-cap or 6-cup is a hexagon). -/
 def szekeresPeters2006 : Prop :=

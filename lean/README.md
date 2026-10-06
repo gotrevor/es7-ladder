@@ -7,6 +7,7 @@ hypothesis `Prop`s (`ES7Ladder.Literature`, never `axiom`).
 
 - `ES7Ladder/Basic.lean`: definitions, sanity `example`s, `P.mono_n`, `P.anti_ab`, `P_symm` (mirror a ↔ b, proved).
 - `ES7Ladder/Literature.lean`: cups-caps, Baek's P(n,4,n), ETV lower bound, ETV Thm 1.5, ES(6).
+- `ES7Ladder/LowerBound.lean`: the Erdős–Szekeres lower bound as the diagonal of the ETV lower bound; formal-conjectures' `Erdos107.f` transcribed (`esNumber`) with the conditional adapter.  Pricing: `docs/LOWER-BOUND.md`.
 - `ES7Ladder/Ladder.lean`: k = 7 table; known rungs proved from the literature Props; the open
   rungs `P_7_5_6` (Run 1), `P_7_5_7`, `P_7_6_6` as `sorry` with confidence + evidence; wiring.
 
