@@ -1,0 +1,60 @@
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 15, "keep": 10, "seed": 11, "result": "TIMEOUT", "time": 150.06, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 4, "keep": 10, "seed": 11, "result": "TIMEOUT", "time": 150.1, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 17, "keep": 10, "seed": 11, "result": "TIMEOUT", "time": 150.03, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 19, "keep": 10, "seed": 11, "result": "TIMEOUT", "time": 150.07, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 6, "keep": 11, "seed": 21, "result": "UNSAT", "time": 3.99, "cap": 120.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 17, "keep": 11, "seed": 21, "result": "TIMEOUT", "time": 120.07, "cap": 120.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "keep": 11, "seed": 21, "result": "UNSAT", "time": 40.49, "cap": 120.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 1, "result": "NONE", "rounds": 924, "time": 7.46, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 2, "result": "NONE", "rounds": 954, "time": 8.31, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 3, "result": "NONE", "rounds": 911, "time": 7.74, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 4, "result": "NONE", "rounds": 891, "time": 7.95, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 5, "result": "NONE", "rounds": 917, "time": 9.44, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 6, "result": "NONE", "rounds": 952, "time": 8.83, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 7, "result": "NONE", "rounds": 1454, "time": 12.43, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 8, "result": "NONE", "rounds": 968, "time": 8.48, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 9, "result": "NONE", "rounds": 1033, "time": 9.64, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 10, "result": "NONE", "rounds": 930, "time": 7.14, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 11, "result": "NONE", "rounds": 941, "time": 8.01, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 12, "result": "NONE", "rounds": 1084, "time": 8.93, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 13, "result": "NONE", "rounds": 816, "time": 6.63, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 14, "result": "NONE", "rounds": 1168, "time": 9.97, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 15, "result": "NONE", "rounds": 890, "time": 8.03, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 16, "result": "NONE", "rounds": 924, "time": 7.35, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 17, "result": "NONE", "rounds": 821, "time": 7.2, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 18, "result": "NONE", "rounds": 1035, "time": 7.29, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 19, "result": "NONE", "rounds": 1117, "time": 8.35, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 20, "result": "NONE", "rounds": 776, "time": 5.39, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 21, "result": "NONE", "rounds": 981, "time": 7.06, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 22, "result": "NONE", "rounds": 1110, "time": 6.98, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 23, "result": "NONE", "rounds": 867, "time": 6.17, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 24, "result": "NONE", "rounds": 825, "time": 5.8, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 25, "result": "NONE", "rounds": 1223, "time": 8.61, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 26, "result": "NONE", "rounds": 1018, "time": 7.68, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 27, "result": "NONE", "rounds": 978, "time": 6.57, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 28, "result": "NONE", "rounds": 974, "time": 5.31, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 29, "result": "NONE", "rounds": 1002, "time": 6.39, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 30, "result": "NONE", "rounds": 1015, "time": 7.84, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 31, "result": "NONE", "rounds": 750, "time": 4.83, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 32, "result": "NONE", "rounds": 1023, "time": 5.65, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 33, "result": "NONE", "rounds": 1389, "time": 6.49, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 34, "result": "NONE", "rounds": 1065, "time": 6.34, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 35, "result": "NONE", "rounds": 968, "time": 5.57, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 36, "result": "NONE", "rounds": 1104, "time": 6.98, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 37, "result": "NONE", "rounds": 845, "time": 5.49, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 38, "result": "NONE", "rounds": 913, "time": 5.99, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 39, "result": "NONE", "rounds": 804, "time": 4.99, "cap": 60.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "bb": [5, 6], "seed": 40, "result": "NONE", "rounds": 832, "time": 5.25, "cap": 60.0}
+{"rung": [7, 7, 7], "m": 33, "source_n": 252, "bb": [7, 7], "seed": 1, "result": "TIMEOUT", "rounds": 5195, "time": 150.01, "cap": 150.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 33, "witness": "data/witness-P777-n33-signone.json", "result": "NONE", "rounds": 201, "time": 0.05, "cap": 120.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 30, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc30-1.json", "result": "NONE", "rounds": 54, "time": 0.23, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 30, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc30-2.json", "result": "NONE", "rounds": 63, "time": 0.69, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 30, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc30-3.json", "result": "NONE", "rounds": 50, "time": 0.25, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 32, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc32-1.json", "result": "NONE", "rounds": 190, "time": 1.2, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 32, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc32-2.json", "result": "NONE", "rounds": 185, "time": 1.14, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 32, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc32-3.json", "result": "NONE", "rounds": 202, "time": 1.04, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 32, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc32-4.json", "result": "NONE", "rounds": 222, "time": 1.31, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc35-1.json", "result": "NONE", "rounds": 698, "time": 5.47, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc35-2.json", "result": "NONE", "rounds": 914, "time": 6.41, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc35-3.json", "result": "NONE", "rounds": 767, "time": 5.3, "cap": 90.0}
+{"rung": [7, 5, 6], "m": 26, "source_n": 35, "witness": "/private/tmp/claude-501/-Users-gotrevor-personal/afa1b701-48eb-4fb8-b761-4f17423fd998/scratchpad/m/cc35-4.json", "result": "NONE", "rounds": 935, "time": 5.65, "cap": 90.0}
