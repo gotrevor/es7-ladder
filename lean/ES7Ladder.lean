@@ -11,3 +11,4 @@ import ES7Ladder.Abstract
 import ES7Ladder.Checker
 import ES7Ladder.Witness33
 import ES7Ladder.Maze
+import ES7Ladder.HumanP756
