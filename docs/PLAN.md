@@ -284,3 +284,9 @@ Consequences for the next rung:
 - P(7,6,6)@31, L=16+HS: 17/24 timed out at 120 s → ≥ 902 CPU h.  L=20+HS (777,214 subcubes): 16/24 timed out at 120 s → **≥ 17,000 CPU h**.  Finer cubes don't help; this rung is ES(7)-scale.
 - Lognormal fits (σ ≈ 5-6) are meaningless at this censoring and are ignored.
 Verdict: the ladder stalls after P(7,5,6) on one Mac unless the encoding/symmetry break improves (§10: cube splitting is not the lever).
+
+## 11. Mechanisms instead of compute (2026-10-06)
+
+- **Locality spectrum** ([LOCALITY.md](LOCALITY.md)): `--sig none | --sig-span S` drops the signotope axiom beyond span S.  Every solved rung with a gon clause (k ≤ 6 except (6,6,6), and (7,4,7)) holds for **arbitrary 2-colourings**, so the axiom is a speed-up there, not a necessity.  ES(7)@33 fails for 3-local signotopes (our witness, strengthening Baek–Balko Thm 7).  P(7,5,6) for 2-colourings is open (~50%).
+- **Split ETV** ([SPLIT-ETV.md](SPLIT-ETV.md)): already Baek–Balko Thm 4/6 for every triplet.  `--gon split` reproduces it at N/N+1 for k ≤ 6.  Their injection sees only right endpoints, which is exactly what a convex gon needs beyond a split one.
+- Lean: `ES7Ladder/Abstract.lean` (statements, wiring, open nodes) and `ES7Ladder/Maze.lean` (closed routes, `#maze_audit`).

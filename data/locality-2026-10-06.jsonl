@@ -1,0 +1,302 @@
+{"rung": [4, 3, 3], "n": 3, "span": "none", "result": "UNSAT", "time": 0.02, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [4, 3, 3], "n": 3, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [4, 3, 4], "n": 4, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [4, 3, 4], "n": 4, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [5, 3, 4], "n": 4, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [5, 3, 4], "n": 4, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [4, 4, 4], "n": 5, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [4, 4, 4], "n": 5, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [5, 4, 4], "n": 7, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [5, 4, 4], "n": 7, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [5, 3, 5], "n": 5, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [5, 3, 5], "n": 5, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [5, 4, 5], "n": 8, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [5, 4, 5], "n": 8, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [5, 5, 5], "n": 9, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [5, 5, 5], "n": 9, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 3, 5], "n": 5, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 3, 5], "n": 5, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 3, 6], "n": 6, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 3, 6], "n": 6, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 4, 5], "n": 11, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 4, 5], "n": 11, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 4, 4], "n": 7, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 4, 4], "n": 7, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 4, 6], "n": 12, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 4, 6], "n": 12, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 3, 6], "n": 6, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 3, 6], "n": 6, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 3, 7], "n": 7, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 3, 7], "n": 7, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 4, 5], "n": 11, "span": "none", "result": "UNSAT", "time": 0.01, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 4, 5], "n": 11, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 4, 6], "n": 16, "span": "none", "result": "UNSAT", "time": 0.02, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 4, 6], "n": 16, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 5, 5], "n": 21, "span": "none", "result": "UNSAT", "time": 2.22, "cap": 60.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 5, 5], "n": 21, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 5, 5], "n": 15, "span": "none", "result": "UNSAT", "time": 0.53, "cap": 300.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 5, 5], "n": 15, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 4, 7], "n": 17, "span": "none", "result": "UNSAT", "time": 1.28, "cap": 300.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 4, 7], "n": 17, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [6, 5, 6], "n": 16, "span": "none", "result": "TIMEOUT", "time": 300.09, "cap": 300.0, "sym": "mirror"}
+{"rung": [6, 5, 6], "n": 16, "span": 3, "result": "UNSAT", "time": 268.78, "cap": 300.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 5, 6], "n": 16, "last_sat": null, "first_unsat": 3, "timeouts": ["none"]}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "result": "TIMEOUT", "time": 300.02, "cap": 300.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 5, 6], "n": 26, "last_sat": null, "first_unsat": null, "timeouts": ["none"]}
+{"rung": [6, 5, 6], "n": 16, "span": "none", "result": "UNSAT", "time": 530.72, "cap": 600.0, "sym": "mirror"}
+{"summary": true, "rung": [6, 5, 6], "n": 16, "last_sat": null, "first_unsat": "none", "timeouts": []}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "result": "TIMEOUT", "time": 300.17, "cap": 300.0, "sym": "mirror"}
+{"summary": true, "rung": [7, 7, 7], "n": 33, "last_sat": null, "first_unsat": null, "timeouts": ["none"]}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 1, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 2, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 3, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 4, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 5, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 6, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 7, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 8, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 9, "result": "UNSAT", "time": 0.1, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 10, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 11, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 12, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 13, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 14, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 15, "result": "UNSAT", "time": 0.06, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 16, "result": "UNSAT", "time": 0.11, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 17, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 18, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 19, "result": "UNSAT", "time": 0.21, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 20, "result": "UNSAT", "time": 0.08, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 21, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 22, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 23, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 24, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 25, "result": "UNSAT", "time": 0.1, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "insert_at": 26, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "result": "TIMEOUT", "time": 600.03, "cap": 600.0, "sym": "mirror", "solver": "kissat-sat"}
+{"summary": true, "rung": [7, 5, 6], "n": 26, "last_sat": null, "first_unsat": null, "timeouts": ["none"]}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "result": "TIMEOUT", "time": 600.07, "cap": 600.0, "sym": "mirror", "solver": "kissat-sat"}
+{"summary": true, "rung": [7, 7, 7], "n": 33, "last_sat": null, "first_unsat": null, "timeouts": ["none"]}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 1, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 2, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 3, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 4, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 5, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 6, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 7, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 8, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 9, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 10, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 11, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 12, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 13, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 14, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 15, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 16, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 17, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 18, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 19, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 20, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 21, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 22, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 23, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 24, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 25, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical-default", "insert_at": 26, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 1, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 2, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 3, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 4, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 5, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 6, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 7, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 8, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 9, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 10, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 11, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 12, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 13, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 14, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 15, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 16, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 17, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 18, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 19, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 20, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 21, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 22, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 23, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 24, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 25, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "full", "base_solver": "kissat", "insert_at": 26, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 1, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 3, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 4, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 5, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 6, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 7, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 8, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 9, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 10, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 11, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 12, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 13, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 14, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 15, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 16, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 17, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 18, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 19, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 20, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 21, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 22, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 23, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 24, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 25, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 26, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 1, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 2, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 3, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 4, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 5, "result": "UNSAT", "time": 0.06, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 6, "result": "UNSAT", "time": 0.07, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 7, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 8, "result": "UNSAT", "time": 0.08, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 9, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 10, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 11, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 12, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 13, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 14, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 15, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 16, "result": "UNSAT", "time": 0.12, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 17, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 18, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 19, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 20, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 21, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 22, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 23, "result": "UNSAT", "time": 0.02, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 24, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 25, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "mirror", "base_sig": "none", "base_solver": "kissat", "insert_at": 26, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 1, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 2, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 3, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 4, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 5, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 6, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 7, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 8, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 9, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 10, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 11, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 12, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 13, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 14, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 15, "result": "UNSAT", "time": 0.05, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 16, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 17, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 18, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 19, "result": "UNSAT", "time": 0.04, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 20, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 21, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 22, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 23, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 24, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 25, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical-default", "insert_at": 26, "result": "UNSAT", "time": 0.03, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 1, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 3, "result": "UNSAT", "time": 0.17, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 4, "result": "UNSAT", "time": 0.11, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 5, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 6, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 7, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 8, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 9, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 10, "result": "UNSAT", "time": 0.15, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 11, "result": "UNSAT", "time": 0.11, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 12, "result": "UNSAT", "time": 0.15, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 13, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 14, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 15, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 16, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 17, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 18, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 19, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 20, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 21, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 22, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 23, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 24, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 25, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 26, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 27, "result": "UNSAT", "time": 0.07, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 28, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 29, "result": "UNSAT", "time": 0.14, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 30, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 31, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 32, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 33, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 1, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 2, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 3, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 4, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 5, "result": "UNSAT", "time": 0.11, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 6, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 7, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 8, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 9, "result": "UNSAT", "time": 0.08, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 10, "result": "UNSAT", "time": 0.26, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 11, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 12, "result": "UNSAT", "time": 0.13, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 13, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 14, "result": "UNSAT", "time": 0.13, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 15, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 16, "result": "UNSAT", "time": 0.14, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 17, "result": "UNSAT", "time": 0.14, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 18, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 19, "result": "UNSAT", "time": 0.17, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 20, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 21, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 22, "result": "UNSAT", "time": 0.12, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 23, "result": "UNSAT", "time": 0.11, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 24, "result": "UNSAT", "time": 0.14, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 25, "result": "UNSAT", "time": 0.13, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 26, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 27, "result": "UNSAT", "time": 0.1, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 28, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 29, "result": "UNSAT", "time": 0.14, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 30, "result": "UNSAT", "time": 0.17, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 31, "result": "UNSAT", "time": 0.11, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 32, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 33, "result": "UNSAT", "time": 0.09, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 4, "keep": 22, "seed": 2, "result": "UNSAT", "time": 0.15, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 9, "keep": 26, "seed": 1, "result": "UNSAT", "time": 0.21, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "keep": 26, "seed": 1, "result": "UNSAT", "time": 0.14, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 29, "keep": 22, "seed": 2, "result": "UNSAT", "time": 1.06, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 19, "keep": 26, "seed": 1, "result": "UNSAT", "time": 0.23, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 33, "keep": 22, "seed": 2, "result": "UNSAT", "time": 0.12, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 24, "keep": 26, "seed": 1, "result": "UNSAT", "time": 0.12, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 16, "keep": 22, "seed": 2, "result": "UNSAT", "time": 0.15, "cap": 60.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 16, "keep": 16, "seed": 3, "result": "TIMEOUT", "time": 90.06, "cap": 90.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 16, "keep": 10, "seed": 4, "result": "TIMEOUT", "time": 90.11, "cap": 90.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 19, "keep": 10, "seed": 4, "result": "SAT", "time": 88.35, "cap": 90.0, "witness_ok": true, "full_signotope": false, "witness": "++++++++++++++++++-+++-+-++-+--++++++++++++++-++--++---++-+--+++++++-+++-++++-+++---++-+---+-++--+++---++-+++---+--+--+-+++-+++-+-++--++---+--+----+---+----------------+--++--+++-+--+--++----+-+--+--+++----+----------+-----+-----+----------+---+++--+-+--++----+-+--+++-++-+--++----+-+--++----+--------+-+------------------+------+----------+--++++-+++---++-+--+-+--++------+---+--++----+-+--+--++----+-+------------+--+++-+-++-+--++----+-+--+------+--------+-----+-+---++-+--++-+----+---+--+-----++++++--+---+-----------------+++-+--------------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------+-----------+--+-------------+------------------------++-+-++-+--+--------------------------------+-+---------++-+-----------+-----+++-+--------------------------------------------------------------------------------------------------------------------+----------------------------------------+--------------------+++-------+-------------------------------++-----------------------------------------------------------------------------+-----------+--++----+-+-----++----+------------------++-+-++-+--++----+-+------------------------+-+---++-+--++-+-----------+---------------------------------------------------------------------------------------+--+++-++-+--+-----+-------------------------------+-----+--------------+++----+--++----+----+++-++-+--++----+-+--++----+--------+-----------------------------------------+-++-+++---++-+-------++----------+--++----+-------++----+------------------++-+-++-+--++----+--------------------------+-+---++-+--++-+-----------+-----+-+++++++-+-+++-++---++-+----+---+----------------+--++-++++-+--+--++----+-+--+--+++----+----------+-----+-----+----------+--++++----+--++----+-+--+++-++-+--++----+-+--++----+--------+-+------------------+------+----------+--+-++-+++---++-+----+--++----+-+---+--++----+-+--+--++----+-+------------+---++-+-++-+--++----+-+---------+--------+-----+-+---++-+--++-+----+---+--+-------+---+----------------+--++-+++++++-+--++----+-+--+--+++----+----------+-----+-----+----------+---+++----+--++----+-+--+++-++-+--++----+-+--++----+--------+-+------------------+------+----------+--++++-+++---++-+----+--++------+---+--++----+-+--+--++----+-+------------+---++-+-++-+--++----+-+---------+--------+-----+-+---++-+--++-+----+---+--+-----++-+++++++-+--++-++++-+--+--++++---+--++---++-+-----+-----+----------+--+++++++++-++++++++-++-++++++-+--++---++-+--+++++++-++++++-+-+------------------+---++++-+++--+-+-+--++++-+++-++++-++-+-+--++----+-+---+--++----+-+--+-+++-++++-++--+++----+-+--+++++++++++-++-++++-++-++++++-++--++++-++-+++++++--++-++-++-++-+-++--+--++----+--+++----+----------+-----+-----+-------------+++++++++-++++++++-++++++-++-+--++----+-+--++----+--------+---------------------------+-------------++++-+++---++-+----+--++----------+--++----+-+--+-+++-++++-+++-------------++++++++++++++-++++-+++----------------+--++++++++-++-++-++-++-+-++-----+++--+---+-----+----------+--+++++++++-++++++++-+++++++++++-+++-++++-+++++----+--------+-+------------------+------+----------+--++++-+++-++++-++-+++-+++-++++-+++++-+++-++++-++++-+++-++++-+++----------+--++++++++++++++-++++-+++++++++-++--++++-++-++++++++-++-+++++-++++-+++-+--+++--++++++++++-++++++++-+++++++++++-++++++++-++++++++++-++++++++-+++----------------+---++++-+++-++++++++++++-+++-+++++++++++-+++-++++-+++++-+++-++++-++++-+++-++++-+++----------+--++++++++++++++-++++-+++++++++-+++-++++-+++++++++++-++-+++++-++++-+++-++++++--++++-++-+--++----+-+--++-------------------------------------------------------++++-+++---++-+--+-+--++----+-+---+--++----+-+--+-+++----+-+---------------++++++++++++++----+-+------------------------+-+---++-+--++-+--+-++-----+++---++----+--------+-----------------------------------------++++-+++-++++-++------++----------+--++----+----+-+++-++++-+++-------------++++++++++++++-++++-+++-------------------++++++++-++-+++++-++++-++-----+++--+-------------------------------------++++-+++-+++++++++-+--++-++++-+++-+--++-++++-++++-+++-++++-+++-------------++++++++++++++-++++-+++++++++-+++-++++-+++++++++++-++-+++++-++++-+++----+++--+-++++-+++-++++++++++++-+++-+++++++++++-+++-++++-+++++-+++-++++-++++-+++-++++-+++-+++-+-++++++++++++++++++++-++++-+++++++++-+++-++++-+++++++++++-++-+++++-++++-+++-++++++--+++++-+++++++++++++-+--++-++++-+++-+--++-++++-++++-+++-++++-+++----------+--++++++++++++++-++++-+++++++++-+++-++++-+++++++++++-++-+++++-++++-+++-++++++--+-----++----------+--++----+-+-----++----+-----------------++++++++++++++----+-----------------------++++++++-++-++-++-++----------+++----+--++----+-+--+-+++-++++-+++----------+--++++++++++++++-++++-+++-------------------++++++++-++-+++++-++++-+++-+--+++--++-+++-++++-+++-------------++++++++++++++-++++-+++-------------------++++++++-++-+++++-++++-+++----+++--+----------+--++++++++++++++----+-+---------------------++++++++-++-++-++-++-+-++-----+++---++++++++++++++-++++-+++++++++-+++-++++-+++++++++++-++-++++++++++-+++-++++++--+++----+-+------------------------+-+---------++-+-----------+------------------------++++++++-++-++-++-++-+-++-----+++-------+-+-----+-+---++-+--++-+--+-++--+--+++---++++++++-++-++-++-++-+-++--+--+++----++-++-++-++-+-++-----++----++++++---------+++------------+++----+--+++---+++--+---+"}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 31, "keep": 16, "seed": 3, "result": "TIMEOUT", "time": 90.03, "cap": 90.0}
+{"rung": [7, 7, 7], "n": 33, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "keep": 16, "seed": 3, "result": "TIMEOUT", "time": 90.02, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 26, "keep": 12, "seed": 6, "result": "UNSAT", "time": 0.77, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 9, "keep": 12, "seed": 6, "result": "UNSAT", "time": 35.75, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 11, "keep": 12, "seed": 6, "result": "UNSAT", "time": 4.39, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 20, "keep": 8, "seed": 5, "result": "TIMEOUT", "time": 90.23, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 21, "keep": 8, "seed": 5, "result": "TIMEOUT", "time": 90.2, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 4, "keep": 8, "seed": 5, "result": "TIMEOUT", "time": 90.29, "cap": 90.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 11, "keep": 10, "seed": 7, "result": "UNSAT", "time": 100.88, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 8, "keep": 6, "seed": 8, "result": "TIMEOUT", "time": 150.13, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 2, "keep": 10, "seed": 7, "result": "TIMEOUT", "time": 150.02, "cap": 150.0}
+{"rung": [7, 5, 6], "n": 26, "span": "none", "mode": "extend", "base_sym": "none", "base_sig": "none", "base_solver": "cadical", "insert_at": 5, "keep": 6, "seed": 8, "result": "TIMEOUT", "time": 150.04, "cap": 150.0}
+{"rung": [7, 7, 7], "n": 33, "span": 5, "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 30, "keep": 10, "seed": 9, "result": "TIMEOUT", "time": 120.16, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": 4, "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 16, "keep": 10, "seed": 4, "result": "TIMEOUT", "time": 120.15, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": 5, "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 6, "keep": 10, "seed": 9, "result": "TIMEOUT", "time": 120.04, "cap": 120.0}
+{"rung": [7, 7, 7], "n": 33, "span": 4, "mode": "extend", "base_sym": "none", "base_sig": "full", "base_solver": "cadical", "insert_at": 19, "keep": 10, "seed": 4, "result": "TIMEOUT", "time": 120.23, "cap": 120.0}

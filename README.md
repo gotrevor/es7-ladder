@@ -34,5 +34,7 @@ Solvers: `cadical` (brew, run with Heule–Scheucher's options) and `kissat` bin
 - `analysis/`: read-only analysis of a run (`hardness.py`) and the paired split experiment (`split_experiment.py`); docs/PLAN.md §10.
 - `lean/`: the Lean statements (P k a b n in ℝ², thresholds, k=7 rungs, literature Props); `LEAN_NUM_THREADS=2 lake build`.
 - `docs/GPU.md`, `gpu/`, `tests/test_gpu.py`: why the GPU does not help (prototypes + measurements; verdict: not worth it).
+- `docs/LOCALITY.md`, `analysis/locality.py`, `tests/test_locality.py`: how much of the signotope axiom each rung needs (`--sig none`, `--sig-span S`).
+- `docs/SPLIT-ETV.md`: split gons for all (k,a,b) (Baek–Balko Thm 4/6; `--gon split` controls).
 
 License: Apache-2.0.

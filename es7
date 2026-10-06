@@ -102,16 +102,29 @@ def lex_leader(E, order, perm):
         prev = e
 
 
-def encode(k, a, b, n, sym="mirror", lex="full"):
+def encode(k, a, b, n, sym="mirror", lex="full", sig_span=None, gon="convex"):
+    """sig_span: None = full signotope axioms; s = impose them only on quadruples p<q<r<s with
+    span s-p <= sig_span (docs/LOCALITY.md).  sig_span 2 drops every axiom (pure 2-colouring).
+    Dropping clauses only weakens the theory, so UNSAT at span s implies UNSAT at every s' > s.
+    gon="split": forbid Baek-Balko *split* k-gons instead (an alpha-cap and a beta-cup sharing
+    only their RIGHTMOST point, alpha+beta = k+2; docs/SPLIT-ETV.md).  The mirror x -> -x turns
+    a shared right end into a shared left end, so split needs --sym none."""
+    if gon == "split" and sym != "none":
+        raise SystemExit("--gon split needs --sym none (the mirror does not preserve split gons)")
+    if sig_span is not None and sym == "hs":
+        raise SystemExit("--sym hs needs the full signotope axioms (its break is projective)")
     E = Enc()
     P = range(1, n + 1)
     O = {}
     for t in itertools.combinations(P, 3):
         O[t] = E.new()
-    meta = {"k": k, "a": a, "b": b, "n": n, "sym": sym, "lex": lex, "o_vars": len(O)}
+    meta = {"k": k, "a": a, "b": b, "n": n, "sym": sym, "lex": lex, "o_vars": len(O),
+            "sig_span": sig_span, "gon": gon}
 
     # signotope axioms (Heule-Scheucher (5),(6)): (abc,abd,acd,bcd) has <= 1 sign change
     for p, q, r, s in itertools.combinations(P, 4):
+        if sig_span is not None and s - p > sig_span:
+            continue
         abc, abd, acd, bcd = O[p, q, r], O[p, q, s], O[p, r, s], O[q, r, s]
         E.add([-abc, -acd, abd]); E.add([abc, acd, -abd])
         E.add([-abc, -bcd, acd]); E.add([abc, bcd, -acd])
@@ -177,10 +190,49 @@ def encode(k, a, b, n, sym="mirror", lex="full"):
                 E.add([-v, G[s, z, t]])
         return G
 
+    def end_chains(sign, Lmax):
+        """A[e, t] <= "some t-chain of this sign ends at e" (one-way), t = 3..Lmax."""
+        A = {}
+        if Lmax < 3:
+            return A
+        T = {}
+        for x, y, z in itertools.combinations(P, 3):
+            if (y, z) not in T:
+                T[y, z] = E.new()
+            E.add([-lit(sign, x, y, z), T[y, z]])
+        for t in range(3, Lmax + 1):
+            if t > 3:
+                N = {}
+                for x, y, z in itertools.combinations(P, 3):
+                    if (x, y) in T:
+                        if (y, z) not in N:
+                            N[y, z] = E.new()
+                        E.add([-T[x, y], -lit(sign, x, y, z), N[y, z]])
+                T = N
+            for (y, z), v in T.items():
+                if (z, t) not in A:
+                    A[z, t] = E.new()
+                E.add([-v, A[z, t]])
+        return A
+
     amax = max([al for al, be in types], default=2)
     bmax = max([be for al, be in types], default=2)
-    Gcap = start_chains(False, amax)
-    Gcup = start_chains(True, bmax)
+    if gon == "split":
+        Acap = end_chains(False, amax)
+        Acup = end_chains(True, bmax)
+        for al, be in types:
+            for e in range(2, n + 1):
+                c = []
+                for A, t in ((Acap, al), (Acup, be)):
+                    if t >= 3:              # a 2-chain ending at e always exists (e >= 2)
+                        if (e, t) not in A:
+                            break
+                        c.append(-A[e, t])
+                else:
+                    E.add(c)
+        types = []                         # skip the convex-gon block below
+    Gcap = start_chains(False, amax) if types else {}
+    Gcup = start_chains(True, bmax) if types else {}
     for al, be in types:
         for s in P:
             for e in range(s + 1, n + 1):
@@ -251,11 +303,14 @@ def dimacs(E, extra=()):
 # --------------------------------------------------------------------------------------------
 # Independent witness checker (does not reuse the encoder): DP over chains
 # --------------------------------------------------------------------------------------------
-def check_witness(k, a, b, n, o):
+def check_witness(k, a, b, n, o, sig_span=None, gon="convex"):
     """o[(x,y,z)] -> bool.  Returns list of violated properties (empty = genuine counterexample
-    signotope: monotone quadruples, no a-cap, no b-cup, no k-gon)."""
+    signotope: monotone quadruples, no a-cap, no b-cup, no k-gon).  With sig_span, only the
+    quadruples of span <= sig_span must be monotone (the weakened theory of `--sig-span`)."""
     bad = []
     for p, q, r, s in itertools.combinations(range(1, n + 1), 4):
+        if sig_span is not None and s - p > sig_span:
+            continue
         seq = [o[p, q, r], o[p, q, s], o[p, r, s], o[q, r, s]]
         if sum(seq[i] != seq[i + 1] for i in range(3)) > 1:
             bad.append(f"signotope {p,q,r,s}")
@@ -279,6 +334,15 @@ def check_witness(k, a, b, n, o):
         bad.append("a-cap")
     if max(longest(True).values(), default=0) >= b:
         bad.append("b-cup")
+    if gon == "split":                     # alpha-cap and beta-cup sharing the rightmost point
+        Lc, Lu = longest(False), longest(True)
+        for e in range(2, n + 1):
+            mc = max(Lc[y, e] for y in range(1, e))
+            mu = max(Lu[y, e] for y in range(1, e))
+            if mc + mu >= k + 2:
+                bad.append(f"split k-gon ending at {e}")
+                break
+        return bad
     for s in range(1, n + 1):
         Lc, Lu = longest(False, s), longest(True, s)
         for e in range(s + 1, n + 1):
@@ -299,6 +363,7 @@ SOLVERS = {
     "cadical-default": lambda f: ["cadical", "-q", f],
     "kissat": lambda f: ["kissat", "-q", f],
     "kissat-unsat": lambda f: ["kissat", "-q", "--unsat", f],
+    "kissat-sat": lambda f: ["kissat", "-q", "--sat", f],
 }
 
 
@@ -329,25 +394,29 @@ def run_solver(cnf_text, solver, timeout):
 
 
 def cmd_solve(args):
-    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex, args.sig_span, args.gon)
     extra = [[int(x)] for x in args.cube.split()] if args.cube else []
     res, dt, model = run_solver(dimacs(E, extra), args.solver, args.timeout)
     out = {"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
-           "solver": args.solver, "result": res, "time": round(dt, 2),
+           "sig_span": args.sig_span, "gon": args.gon, "solver": args.solver, "result": res, "time": round(dt, 2),
            "vars": meta["vars"], "clauses": meta["clauses"]}
     if model is not None:
         o = {t: (v in model) for t, v in O.items()}
-        bad = check_witness(args.k, args.a, args.b, args.n, o)
+        bad = check_witness(args.k, args.a, args.b, args.n, o, args.sig_span, args.gon)
         out["witness_ok"] = not bad
         if bad:
             out["witness_bad"] = bad
+        if args.sig_span is not None:
+            # is the weakened-theory model a genuine signotope?  (never, at an UNSAT-at-full n)
+            full = check_witness(args.k, args.a, args.b, args.n, o, gon=args.gon)
+            out["full_signotope"] = not any(x.startswith("signotope") for x in full)
         if args.witness:
             out["witness"] = "".join("+" if o[t] else "-" for t in sorted(O))
     print(json.dumps(out), flush=True)
 
 
 def cmd_encode(args):
-    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex, args.sig_span, args.gon)
     text = dimacs(E)
     if args.o:
         with open(args.o, "w") as fh:
@@ -448,7 +517,7 @@ def refine_cube(cube, O, n):
 
 
 def cmd_cubes(args):
-    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex, args.sig_span, args.gon)
     W, cubes, dropped = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
     if args.parent is not None:
         cubes, dropped = refine_cube(cubes[args.parent], O, args.n), []
@@ -483,7 +552,7 @@ def lognormal_censored_mle(times, cens, cap):
 
 
 def cmd_probe(args):
-    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex)
+    E, O, meta = encode(args.k, args.a, args.b, args.n, args.sym, args.lex, args.sig_span, args.gon)
     W, cubes, _ = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
     if args.parent is not None:          # sample only the HS refinement of one cube
         cubes = refine_cube(cubes[args.parent], O, args.n)
@@ -495,7 +564,7 @@ def cmd_probe(args):
     base = dimacs(E)
     head, body = base.split("\n", 1)
     print(json.dumps({"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
-                      "len": args.len, "parent": args.parent, "refine": args.refine,
+                      "sig_span": args.sig_span, "len": args.len, "parent": args.parent, "refine": args.refine,
                       "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
                       "deadline": args.deadline,
                       "solver": args.solver, "vars": meta["vars"], "clauses": meta["clauses"]}),
@@ -897,7 +966,7 @@ def cmd_check(args):
     if len(w["witness"]) != len(ts):
         raise SystemExit(f"witness has {len(w['witness'])} signs, expected C({n},3) = {len(ts)}")
     o = {t: c == "+" for t, c in zip(ts, w["witness"])}
-    bad = check_witness(k, a, b, n, o)
+    bad = check_witness(k, a, b, n, o, w.get("sig_span"), w.get("gon", "convex"))
     print(json.dumps({"witness_ok": not bad, "witness_bad": bad}))
     return 0 if not bad else 1
 
@@ -921,6 +990,13 @@ def main():
             p.add_argument("n", type=int)
             p.add_argument("--sym", default="mirror", choices=["none", "mirror", "hs"])
             p.add_argument("--lex", default="full", choices=["full", "consec"])
+            p.add_argument("--sig", default="full", choices=["full", "none"],
+                           help="none: drop every signotope axiom (pure 2-colouring of triples)")
+            p.add_argument("--sig-span", type=int, metavar="S",
+                           help="impose the signotope axiom only on quadruples p<q<r<s with "
+                                "s-p <= S (S >= 3; S >= n-1 is the full axiom set)")
+            p.add_argument("--gon", default="convex", choices=["convex", "split"],
+                           help="split: forbid Baek-Balko split k-gons (needs --sym none)")
     p = sub.add_parser("info"); kabn(p, False); p.set_defaults(f=cmd_info)
     p = sub.add_parser("encode"); kabn(p); p.add_argument("-o"); p.set_defaults(f=cmd_encode)
     p = sub.add_parser("solve"); kabn(p)
@@ -983,6 +1059,17 @@ def main():
     p.add_argument("witness_file")
     p.set_defaults(f=cmd_check)
     args = ap.parse_args()
+    if hasattr(args, "sig"):
+        if args.sig == "none" and args.sig_span is not None:
+            raise SystemExit("--sig none and --sig-span are exclusive")
+        if args.sig_span is not None and args.sig_span < 3:
+            raise SystemExit("--sig-span must be >= 3 (use --sig none for no axioms)")
+        if args.sig == "none":
+            args.sig_span = 2
+        elif args.sig_span is not None and args.sig_span >= args.n - 1:
+            args.sig_span = None          # every quadruple has span <= n-1: the full theory
+        if args.cmd == "run" and (args.sig_span is not None or args.gon != "convex"):
+            raise SystemExit("run: the driver only runs the full signotope theory")
     if args.cmd in ("solve", "probe"):
         if getattr(args, "timeout", 0) and args.timeout > 600:
             raise SystemExit("phase-1 rule: each solver call <= 600 s")

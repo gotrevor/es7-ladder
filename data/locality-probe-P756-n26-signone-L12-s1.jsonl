@@ -1,0 +1,9 @@
+{"cube": 68, "result": "TIMEOUT", "time": 40.13}
+{"cube": 291, "result": "TIMEOUT", "time": 40.2}
+{"cube": 433, "result": "TIMEOUT", "time": 40.02}
+{"cube": 410, "result": "TIMEOUT", "time": 40.05}
+{"cube": 391, "result": "TIMEOUT", "time": 40.06}
+{"cube": 32, "result": "TIMEOUT", "time": 40.04}
+{"cube": 130, "result": "TIMEOUT", "time": 40.07}
+{"cube": 60, "result": "TIMEOUT", "time": 40.19}
+{"summary": true, "solved": 0, "timeouts": 8, "sat": 0, "mean_s": 40.09, "median_s": 40.07, "max_s": 40.2, "total_cpu_h_est": 5.61, "total_cpu_h_95ci": [5.61, 5.62], "censored_is_lower_bound": true, "deadline_cut": 0}
