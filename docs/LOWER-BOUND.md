@@ -10,7 +10,7 @@
 |---|---|---|---|
 | mathlib | known | `Theorems100.erdos_szekeres` is the monotone-subsequence theorem | not this |
 | formal-conjectures `origin/main` (fetched today) | `git show`, `git grep` | `ErdosProblems/107.lean` found | `variants.ersz_bounds` is `sorry`; `nonempty_cardSet` (the 1935 existence) is `sorry` too.  `Wikipedia/HappyEndingProblem.lean` only points at 107 |
-| formal-conjectures open PRs | `gh pr list --state open --limit 500 --json files`, filtered on paths matching 107 | the filter returns the chore PRs that touch every file | Only **#5282** (Scheucher, open since 2026-09-05) touches 107: it redefines `ConvexIndep` as the d-generic `ConvexPos (d := 2)` (equivalent, but an adapter that unfolds the old def would break).  No proof of either bound.  Closed #2651/#3173 were loophole non-proofs (per caller) |
+| formal-conjectures open PRs | `gh pr list --state open --limit 500 --json files`, filtered on paths matching 107 | the filter returns the chore PRs that touch every file | Only **#5282** (Scheucher, open since 2026-09-05) touches 107: it redefines `ConvexIndep` as the d-generic `ConvexPos (d := 2)` (equivalent, but an adapter that unfolds the old def would break).  No proof of either bound.  #2651/#3173 closed without a proof of either bound |
 | Lean package mirror `~/src/reservoir` | `rg` for happy-ending / `HasConvexNGon` / `ConvexIndep` / cups-caps / `NCup` | finds formal-conjectures' `HasConvexNGon` | **lean-pool** `LeanPool/ErdosTuzaValtr/` (Jineon Baek, Lean v4.35.0-rc3, ~3,000 lines): Baek's P(n,4,n) theorem `ErdosTuzaValtr.main` and the **cups-caps theorem `Config.cap_cup`**, both on an abstract `Config` (a decidable ternary "cup" relation on a linear order).  No ℝ² bridge and no lower-bound construction.  Nothing else |
 | EmptyHexagonLean (clone, v4.7.0) | read | | `gon_lower_bound`: a verified checker (`holeCheck` + `native_decide`) that an explicit integer point list has no convex k-gon.  Used for f(3..6) only, per instance, never for general n |
 | Isabelle AFP (mirror-afp-devel, 1,040 entry abstracts) | grep of `metadata/entries/*.toml` for Szekeres / happy ending / convex polygon / convex position / cups | `Diagonal_Ramsey` abstract cites "Erdős and Szekeres … R(k) ≤ 4^k": found | no hit.  Abstract-tier only, not full text |
@@ -20,7 +20,7 @@
 
 ## 2. The construction
 
-Sources: the original (`~/personal/papers/erdos-szekeres-1961-extremum-problems-elementary-geometry.pdf`, Rényi archive scan, §2, pp. 54-57), Morris–Soltan's survey §2.3 (`~/personal/papers/morris-soltan-2000-erdos-szekeres-survey.pdf`), and Baek–Balko §4 (`baek-balko-2025-erdos-szekeres-signotopes.pdf`).  Morris–Soltan: the 1961 proof had "some inaccuracies" corrected by Kalbfleisch–Stanton, Utilitas Math. 47 (1995) 235-245 (not read; Trevor's Cornell access, or MR 96b:52016).
+Sources: the original (`~/personal/papers/erdos-szekeres-1961-extremum-problems-elementary-geometry.pdf`, Rényi archive scan, §2, pp. 54-57), Morris–Soltan's survey §2.3 (`~/personal/papers/morris-soltan-2000-erdos-szekeres-survey.pdf`), and Baek–Balko §4 (`baek-balko-2025-erdos-szekeres-signotopes.pdf`).  Morris–Soltan: the 1961 proof had "some inaccuracies" corrected by Kalbfleisch–Stanton, Utilitas Math. 47 (1995) 235-245 (not read; MR 96b:52016).
 
 In vertex counts (an a-cap has a points):
 
