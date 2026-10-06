@@ -155,3 +155,5 @@ Then start the Lean bridge (§6).
 3. **Proof plan**: whether Run 2 (LRAT, check-and-discard) is wanted at all, or only after a Lean port of EmptyHexagonLean is under way.
 4. Noted, no decision needed: a GPU port was evaluated and rejected ([GPU.md](GPU.md): GPU ≈ 0.5-2 cadical cores at n=26, worse higher up).
 5. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).
+
+**Standing constraint (Trevor, 2026-10-05): no cloud CPUs.**  Everything runs on the one Mac; "keep grinding as feasible".  Priority after Run 1 is climbing the ladder (price + run the next rung), not the Run-2 LRAT certificate, which is a publish-tier concern.
