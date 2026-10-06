@@ -486,19 +486,35 @@ def cmd_probe(args):
     W, cubes, _ = gen_cubes(args.k, args.a, args.b, args.n, args.len, args.sym, O)
     if args.parent is not None:          # sample only the HS refinement of one cube
         cubes = refine_cube(cubes[args.parent], O, args.n)
+    elif args.refine == "hs":            # sample the run's unit of work: every HS subcube
+        inv = {v: t for t, v in O.items()}
+        cubes = [s for c in cubes for s in refine_alt(c, O, args.n, "+-+", inv)]
     rng = random.Random(args.seed)
     sample = rng.sample(range(len(cubes)), min(args.sample, len(cubes)))
     base = dimacs(E)
     head, body = base.split("\n", 1)
     print(json.dumps({"instance": f"P({args.k},{args.a},{args.b})", "n": args.n, "sym": args.sym,
-                      "len": args.len, "parent": args.parent, "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
+                      "len": args.len, "parent": args.parent, "refine": args.refine,
+                      "cubes": len(cubes), "sample": len(sample), "cap": args.cap,
+                      "deadline": args.deadline,
                       "solver": args.solver, "vars": meta["vars"], "clauses": meta["clauses"]}),
           flush=True)
+    t_end = None if args.deadline is None else time.time() + args.deadline
 
     def one(ci):
         c = cubes[ci]
+        limit = args.cap if t_end is None else min(args.cap, t_end - time.time())
+        if limit <= 0.5:                 # past the wall deadline: never started, not censored
+            rec = {"cube": ci, "result": "SKIPPED", "time": 0.0}
+            print(json.dumps(rec), flush=True)
+            if args.out:
+                with open(args.out, "a") as fh:
+                    fh.write(json.dumps(rec) + "\n")
+            return rec
         text = f"p cnf {E.nv} {len(E.cl) + len(c)}\n" + body + "".join(f"{x} 0\n" for x in c)
-        res, dt, _ = run_solver(text, args.solver, args.cap)
+        res, dt, _ = run_solver(text, args.solver, limit)
+        if res == "TIMEOUT" and limit < args.cap:
+            res = "DEADLINE"             # cut short by the wall deadline, below the cap
         rec = {"cube": ci, "result": res, "time": round(dt, 2)}
         print(json.dumps(rec), flush=True)
         if args.out:
@@ -507,6 +523,15 @@ def cmd_probe(args):
         return rec
     with ThreadPoolExecutor(max_workers=args.jobs) as ex:
         recs = list(ex.map(one, sample))
+    cut = [r for r in recs if r["result"] in ("SKIPPED", "DEADLINE")]
+    recs = [r for r in recs if r["result"] not in ("SKIPPED", "DEADLINE")]
+    if not recs:
+        summ = {"summary": True, "solved": 0, "deadline_cut": len(cut), "note": "deadline hit before any cube finished"}
+        print(json.dumps(summ), flush=True)
+        if args.out:
+            with open(args.out, "a") as fh:
+                fh.write(json.dumps(summ) + "\n")
+        return 0
     times = [r["time"] for r in recs]
     cens = [r["result"] == "TIMEOUT" for r in recs]
     sats = sum(r["result"] == "SAT" for r in recs)
@@ -519,7 +544,10 @@ def cmd_probe(args):
             "mean_s": round(mean, 2), "median_s": sorted(times)[m // 2], "max_s": max(times),
             "total_cpu_h_est": round(len(cubes) * mean / 3600, 2),
             "total_cpu_h_95ci": [round(len(cubes) * lo / 3600, 2), round(len(cubes) * hi / 3600, 2)],
-            "censored_is_lower_bound": any(cens)}
+            "censored_is_lower_bound": any(cens) or bool(cut),
+            # cubes the wall deadline skipped or cut are dropped from the estimate; they are
+            # biased toward slow cubes, so a nonzero count makes the estimate a lower bound too
+            "deadline_cut": len(cut)}
     if m - sum(cens) >= 5:
         mu, sg, lm = lognormal_censored_mle(times, cens, args.cap)
         summ["lognormal_mu_sigma"] = [round(mu, 2), round(sg, 2)]
@@ -912,6 +940,10 @@ def main():
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--parent", type=int, help="probe the HS alternating-pattern refinement of this cube")
+    p.add_argument("--refine", default="none", choices=["none", "hs"],
+                   help="hs: sample from all (+,-,+)-refined subcubes (the unit `es7 run --refine hs` solves)")
+    p.add_argument("--deadline", type=float,
+                   help="wall seconds for the whole probe: later calls get min(cap, time left)")
     p.add_argument("--solver", default="cadical", choices=sorted(SOLVERS))
     p.add_argument("--out")
     p.set_defaults(f=cmd_probe)

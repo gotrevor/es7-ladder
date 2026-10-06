@@ -10,7 +10,8 @@ Every expected value below comes from the literature, never from this tool's out
   k <= 6 rungs follow from it by ETV Theorem 1.5 (Baek 2206.04260: P(n,a,b) => P(n,a',b')
   for a' <= a, b' <= b).  P(k,a,b) with k >= a+b-3 is the cups-caps theorem (P(7,5,5)).
   P(7,4,7) is Baek's theorem P(n,4,n) (C(n-1,2)+2 points force a 4-cap or an n-gon).
-* P(7,5,6) is OPEN at 26; only the SAT side at 25 is a control.
+* P(7,5,6) is OPEN at 26; only the SAT side at 25 is a control.  Likewise the next rungs
+  P(7,5,7) (open at 27) and P(7,6,6) (open at 31) contribute only their SAT side at N.
 
 Each solver call here is bounded (timeouts below); the whole suite runs in a few minutes.
 """
@@ -32,6 +33,10 @@ THRESHOLDS = {
     (7, 4, 7): 17,   # C(5,0)+C(5,1)+C(5,2) = 1+5+10 = 16 = C(6,2)+1
     (7, 5, 5): 21,   # C(5,2)+C(5,3) = 20 = C(6,3)
     (7, 5, 6): 26,   # C(5,1)+C(5,2)+C(5,3) = 5+10+10 = 25
+    (7, 5, 7): 27,   # C(5,0)+...+C(5,3) = 1+5+10+10 = 26
+    (7, 6, 6): 31,   # C(5,1)+...+C(5,4) = 5+10+10+5 = 30
+    (7, 6, 7): 32,   # C(5,0)+...+C(5,4) = 31
+    (7, 7, 7): 33,   # 2^5 = 32  (Erdos-Szekeres conjecture for k = 7)
 }
 
 
@@ -52,8 +57,15 @@ def test_gon_types_P756():
     assert es7("info", 7, 5, 6)["gon_types"] == [[4, 5]]
 
 
+def test_gon_types_next_rungs():
+    # P(7,5,7): alpha <= 4, beta <= 6, alpha+beta = 9 -> (3,6), (4,5).
+    # P(7,6,6): alpha <= 5, beta <= 5 -> (4,5), (5,4).
+    assert es7("info", 7, 5, 7)["gon_types"] == [[3, 6], [4, 5]]
+    assert es7("info", 7, 6, 6)["gon_types"] == [[4, 5], [5, 4]]
+
+
 SAT_AT_N = [(4, 4, 4, 4), (5, 5, 5, 8), (6, 5, 5, 14), (6, 5, 6, 15), (6, 6, 6, 16),
-            (7, 4, 7, 16), (7, 5, 5, 20), (7, 5, 6, 25)]
+            (7, 4, 7, 16), (7, 5, 5, 20), (7, 5, 6, 25), (7, 5, 7, 26), (7, 6, 6, 30)]
 
 
 @pytest.mark.parametrize("sym", ["none", "mirror"])
