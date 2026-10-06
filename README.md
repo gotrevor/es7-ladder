@@ -6,7 +6,7 @@ A SAT attack on the first open rung of the Erdős–Tuza–Valtr (ETV) ladder to
 
 Open per Baek–Balko (SoCG 2025): the ETV conjecture is known only for the trivial triples (k ≥ a+b−3) and when a or b equals 4.  By ETV Theorem 1.5 (P(7,a,b) ⇒ P(7,a′,b′) for a′ ≤ a, b′ ≤ b, at the thresholds), P(7,7,7) = ES(7) implies every k=7 rung.  Above P(7,5,6) [26] the next open rungs are P(7,5,7) [27] and P(7,6,6) [31], which are incomparable; both sit below P(7,6,7) [32] < P(7,7,7) [33] (docs/PLAN.md §9).
 
-**Phase 1 (this commit range) is prep only:** encoding, symmetry break with written soundness arguments, known-answer controls as a persistent test suite, and short timing probes to price the real run.  No long runs.  See [docs/PLAN.md](docs/PLAN.md) for the encoding, soundness arguments, control results, cost extrapolation and the recommended next run.
+**Result (2026-10-06): P(7,5,6) holds at 26** (SAT, all 49,582 subcubes UNSAT, 82 CPU h, answer-only): [docs/notes/p756.md](docs/notes/p756.md).  The next rungs are out of reach on one machine with this encoding.  See [docs/PLAN.md](docs/PLAN.md) for the encoding, soundness arguments, control results, cost extrapolation and the recommended next run.
 
 ## Use
 
