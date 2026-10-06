@@ -50,3 +50,5 @@
 {"rung": [7, 5, 6], "n": 26, "witness": "data/l1-56-nosplit-17.json", "m": 23, "placements_tried": 2600, "complete": true, "result": "UNSAT", "time": 16.7}
 {"L2": [5, 6], "m": 25, "source": "sat-sample", "seed": 900, "colourings": 300, "L1_split": 289, "L1_fail": 11, "refinedA_ok_on_L1_fails": 11, "refinedB_ok_on_L1_fails": 11, "time": 39.6}
 {"L2": [5, 6], "m": 24, "source": "sat-sample", "seed": 901, "colourings": 300, "L1_split": 296, "L1_fail": 4, "refinedA_ok_on_L1_fails": 4, "refinedB_ok_on_L1_fails": 4, "time": 36.1}
+{"L2": [5, 6], "m": 25, "source": "sat-sample", "seed": 1000, "colourings": 600, "L1_split": 588, "L1_fail": 12, "refinedA_ok_on_L1_fails": 12, "refinedB_ok_on_L1_fails": 12, "time": 45.3}
+{"L2": [5, 6], "m": 24, "source": "sat-sample", "seed": 2000, "colourings": 400, "L1_split": 395, "L1_fail": 5, "refinedA_ok_on_L1_fails": 5, "refinedB_ok_on_L1_fails": 5, "time": 15.4}

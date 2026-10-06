@@ -190,7 +190,7 @@ theorem absP_7_5_6_of_pascalSplit (hB : Literature.baekOn) (hL55 : PascalSplit 5
 namespace Open
 
 /-- **L1(5,6)**, the open content of the first reduction.  **REFUTED in round 2**
-(`Refuted.not_pascalSplit_5_6`): 32 unsplittable `(7,5,6)`-free colourings on 23, 24 and 25
+(`Refuted.not_pascalSplit_5_6`): 49 unsplittable `(7,5,6)`-free colourings on 23, 24 and 25
 vertices, about 3% of in-process SAT samples at `m = 25` (round 1's 40 samples missed them).
 Exhaustive for `m ≤ 11` (`l1_verify.py --sym`); kept as the name the Maze rows cite. -/
 def pascalSplit_5_6 : Prop := PascalSplit 5 6
@@ -252,7 +252,7 @@ namespace Refuted
 on 25 vertices (`./es7 check`: no red 5-path, no blue 6-path, no weak 7-gon) with no split into
 a `(6,5,5)`-free and a `(6,4,6)`-free part.  No-split is decided twice: by the CEGAR of
 `pascal_split.split`, and by `analysis/l1_nosplit_check.py`, which enumerates every forbidden
-structure by brute force and asks one SAT question to two solvers (both UNSAT).  The other 31
+structure by brute force and asks one SAT question to two solvers (both UNSAT).  The other 48
 (`data/l1-56-nosplit-2..17.json` and the round-2 log) behave the same.  Confidence ~97%. -/
 theorem l1Witness25 : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
     ∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6) := by
@@ -279,7 +279,7 @@ end Refuted
 
 namespace Open
 
-/-- **L2(5,6)**.  Evidence: on all 32 L1(5,6) counterexamples (`m = 23..25`) the refined
+/-- **L2(5,6)**.  Evidence: on all 49 L1(5,6) counterexamples (`m = 23..25`) the refined
 partition exists (`l1_nosplit_check.py --parts "5,4;4,5;4,6"`, explicit structures, two
 solvers), and so does the other refinement `(6,5,5) + (5,4,5) + (5,3,6)`
 (`--parts "5,5;4,5;3,6"`, 14 + 7 + 4).  On every other sample L1(5,6) splits, and L2 then
@@ -648,7 +648,7 @@ use weakness, globally); refuted: none of the four junction splits is valid on a
 `(5,4,5)`-free colouring; refuted: the Pascal-strip rule, exact on all `(4,5)` colourings and
 on every `(4,6)` sample, fails at `(4,7)` and `(5,5)` (the other rules of the table in
 `docs/HUMAN-P756.md` §6 have stored first failures in `data/split-rules-2026-10-06.jsonl`);
-refuted: L1(5,6) itself, by 32 unsplittable colourings on 23-25 vertices, none of which
+refuted: L1(5,6) itself, by 49 unsplittable colourings on 23-25 vertices, none of which
 extends to 26 (so `P(7,5,6)` survives them); the route reopens as L2 (`PascalSplit3`). -/
 def links : List Link := [
   ⟨"Baek's a = 4 skeleton (joins, separation, interweaved laced cups) at a = 5",
