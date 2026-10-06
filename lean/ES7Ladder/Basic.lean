@@ -200,12 +200,85 @@ theorem P.anti_ab {k a b a' b' n : ℕ} (h : P k a' b' n) (ha : a ≤ a') (hb : 
   · exact Or.inr (Or.inl (h.mono ha))
   · exact Or.inr (Or.inr (h.mono hb))
 
+/-- The reflection `(x, y) ↦ (x, -y)` as a linear map. -/
+def flipL : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
+  toFun p := (p.1, -p.2)
+  map_add' p q := by ext <;> simp [add_comm]
+  map_smul' c p := by ext <;> simp
+
+@[simp] lemma flipL_apply (p : ℝ × ℝ) : flipL p = (p.1, -p.2) := rfl
+
+lemma flipL_flipL (p : ℝ × ℝ) : flipL (flipL p) = p := by simp
+
+lemma flipL_injective : Function.Injective flipL := fun p q h => by
+  simpa using congrArg flipL h
+
+lemma subset_image_flipL {Q S : Finset (ℝ × ℝ)} (h : Q ⊆ S.image flipL) : Q.image flipL ⊆ S := by
+  intro p hp
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hp
+  obtain ⟨r, hr, rfl⟩ := Finset.mem_image.1 (h hq)
+  simpa using hr
+
+lemma GeneralPosition.image_flipL {S : Finset (ℝ × ℝ)} (h : GeneralPosition S) :
+    GeneralPosition (S.image flipL) := by
+  intro p hp q hq r hr hpq hpr hqr
+  obtain ⟨p', hp', rfl⟩ := Finset.mem_image.1 hp
+  obtain ⟨q', hq', rfl⟩ := Finset.mem_image.1 hq
+  obtain ⟨r', hr', rfl⟩ := Finset.mem_image.1 hr
+  have := h p' hp' q' hq' r' hr' (fun e => hpq (by rw [e])) (fun e => hpr (by rw [e]))
+    (fun e => hqr (by rw [e]))
+  simp only [det3, flipL_apply] at this ⊢
+  intro e
+  exact this (by linarith)
+
+lemma DistinctX.image_flipL {S : Finset (ℝ × ℝ)} (h : DistinctX S) :
+    DistinctX (S.image flipL) := by
+  intro p hp q hq e
+  obtain ⟨p', hp', rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hp)
+  obtain ⟨q', hq', rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hq)
+  have : p' = q' := h (Finset.mem_coe.2 hp') (Finset.mem_coe.2 hq') (by simpa using e)
+  rw [this]
+
+lemma ConvexPosition.image_flipL {Q : Finset (ℝ × ℝ)} (h : ConvexPosition Q) :
+    ConvexPosition (Q.image flipL) := by
+  intro p hp hmem
+  obtain ⟨p', hp', rfl⟩ := Finset.mem_image.1 hp
+  rw [← Finset.image_erase flipL_injective, Finset.coe_image,
+    ← LinearMap.image_convexHull] at hmem
+  obtain ⟨q, hq, hqp⟩ := hmem
+  rw [flipL_injective hqp] at hq
+  exact h p' hp' hq
+
+lemma IsCap.image_flipL {C : Finset (ℝ × ℝ)} (h : IsCap C) : IsCup (C.image flipL) := by
+  obtain ⟨f, hf, hC⟩ := h
+  refine ⟨-f, neg_convexOn_iff.2 hf, fun p hp => ?_⟩
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hp
+  simp [hC q hq]
+
+lemma IsCup.image_flipL {C : Finset (ℝ × ℝ)} (h : IsCup C) : IsCap (C.image flipL) := by
+  obtain ⟨f, hf, hC⟩ := h
+  refine ⟨-f, neg_concaveOn_iff.2 hf, fun p hp => ?_⟩
+  obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hp
+  simp [hC q hq]
+
+lemma P.swap {k a b n : ℕ} (h : P k a b n) : P k b a n := by
+  intro S hS hgp hx
+  have hT : (S.image flipL).card = n := by
+    rw [Finset.card_image_of_injective _ flipL_injective, hS]
+  rcases h _ hT hgp.image_flipL hx.image_flipL with
+    ⟨Q, hQ, hc, hcp⟩ | ⟨C, hC, hc, hcap⟩ | ⟨C, hC, hc, hcup⟩
+  · exact Or.inl ⟨_, subset_image_flipL hQ,
+      by rw [Finset.card_image_of_injective _ flipL_injective, hc], hcp.image_flipL⟩
+  · exact Or.inr (Or.inr ⟨_, subset_image_flipL hC,
+      by rw [Finset.card_image_of_injective _ flipL_injective, hc], hcap.image_flipL⟩)
+  · exact Or.inr (Or.inl ⟨_, subset_image_flipL hC,
+      by rw [Finset.card_image_of_injective _ flipL_injective, hc], hcup.image_flipL⟩)
+
 /-- **Mirror symmetry `a ↔ b`.**  The reflection `(x, y) ↦ (x, -y)` preserves cardinality,
 general position (it negates `det3`), distinct `x`-coordinates and convex position (it is a
 linear isomorphism, so it commutes with `convexHull`), and it swaps caps and cups
-(`f ↦ -f` swaps concave and convex, `neg_convexOn_iff`).  So `P(7,6,5) ≡ P(7,5,6)` etc.
-Proof deferred (routine). -/
-theorem P_symm (k a b n : ℕ) : P k a b n ↔ P k b a n := by
-  sorry
+(`f ↦ -f` swaps concave and convex).  So `P(7,6,5) ≡ P(7,5,6)` etc. -/
+theorem P_symm (k a b n : ℕ) : P k a b n ↔ P k b a n :=
+  ⟨P.swap, P.swap⟩
 
 end ES7Ladder

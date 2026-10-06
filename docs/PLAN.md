@@ -166,7 +166,7 @@ Sources: Baek, arXiv 2206.04260v2 (`~/personal/papers/erdos-tuza-valtr-convex-po
 - A triplet is 2 ≤ a, b ≤ k ≤ a+b−2 (Baek Def. 1.3, p. 1; BB's set T, p. 13:3).  So at k = 7 the rungs with 4 ≤ a, b ≤ 7 are those with a+b ≥ 9, and (7,4,4) is not one.
 - Known cases: k ≥ a+b−3 follows from the cups-caps theorem (Baek p. 2, below Thm 1.7; BB p. 13:3 "known to be true only in the trivial case k ≥ a+u−3").  a or b = 4 is Baek's Thm 1.6 (p. 2) plus the y-flip (BB p. 13:3 "Baek proved it when a or u equals 4").
 - Order: ETV Thm 1.5 (Baek p. 2) says P(k,a,b) ⇒ P(k,a',b') for a' ≤ a, b' ≤ b.  It is a statement *at the thresholds*, so it is not the trivial subset argument.
-- Mirror: (x,y) ↦ (x,−y) swaps caps and cups and preserves gons, so P(k,a,b) ≡ P(k,b,a).  The literature is silent on this because it is immediate.  In Lean it is `P_symm` (stated, proof deferred).
+- Mirror: (x,y) ↦ (x,−y) swaps caps and cups and preserves gons, so P(k,a,b) ≡ P(k,b,a).  Proved in Lean as `P_symm`, via the reflection (`lean/ES7Ladder/Basic.lean`).
 
 Thresholds by hand: N(7,a,b) = Σ_{i=7−b}^{a−2} C(5,i), with C(5,·) = 1, 5, 10, 10, 5, 1.
 

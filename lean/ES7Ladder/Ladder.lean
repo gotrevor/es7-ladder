@@ -17,7 +17,7 @@ For `4 ≤ a, b ≤ 7` the k = 7 triplets (`a + b ≥ 9`) and their thresholds `
 | (7,4,5) ≡ (7,5,4) | 11 | known: cups-caps, `P_7_4_5` |
 | (7,4,6) ≡ (7,6,4) | 16 | known: cups-caps, `P_7_4_6` |
 | (7,5,5) | 21 | known: cups-caps, `P_7_5_5` |
-| (7,4,7) ≡ (7,7,4) | 17 | known: Baek 2022, `P_7_4_7` |
+| (7,4,7) ≡ (7,7,4) | 17 | known: Baek 2022, `P_7_4_7`, `P_7_7_4` |
 | (7,5,6) ≡ (7,6,5) | 26 | **open**, Run 1, `P_7_5_6` |
 | (7,5,7) ≡ (7,7,5) | 27 | open, `P_7_5_7` |
 | (7,6,6) | 31 | open, `P_7_6_6` |
@@ -48,6 +48,9 @@ theorem P_7_5_5 (h : capCup) : P 7 5 5 21 := P_of_capCup h (by norm_num) (by nor
 /-- `P(7,4,7)` at 17 = C(6,2) + 2, from Baek's theorem at `n = 7` (a 7-gon is a 7-gon). -/
 theorem P_7_4_7 (h : baek2022) : P 7 4 7 17 := fun S hS hgp hx =>
   (h 7 (by norm_num) S (by rw [hS]; decide) hgp hx).elim (fun h4 => Or.inr (Or.inl h4)) Or.inl
+
+/-- `P(7,7,4)` at 17: Baek's rung reflected (`P_symm`). -/
+theorem P_7_7_4 (h : baek2022) : P 7 7 4 17 := (P_symm 7 4 7 17).1 (P_7_4_7 h)
 
 /-- **Conjecture `P(7,5,6)` at 26** (the first open k = 7 rung; believed, confidence ~90%).
 

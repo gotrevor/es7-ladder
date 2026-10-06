@@ -5,7 +5,7 @@ x-coordinates; caps/cups as graphs of concave/convex functions; convex position 
 `convexHull`), the threshold `etvThreshold`, the k = 7 rungs, and the literature inputs as cited
 hypothesis `Prop`s (`ES7Ladder.Literature`, never `axiom`).
 
-- `ES7Ladder/Basic.lean`: definitions, sanity `example`s, `P.mono_n`, `P.anti_ab`, `P_symm` (sorry).
+- `ES7Ladder/Basic.lean`: definitions, sanity `example`s, `P.mono_n`, `P.anti_ab`, `P_symm` (mirror a ↔ b, proved).
 - `ES7Ladder/Literature.lean`: cups-caps, Baek's P(n,4,n), ETV lower bound, ETV Thm 1.5, ES(6).
 - `ES7Ladder/Ladder.lean`: k = 7 table; known rungs proved from the literature Props; the open
   rungs `P_7_5_6` (Run 1), `P_7_5_7`, `P_7_6_6` as `sorry` with confidence + evidence; wiring.
