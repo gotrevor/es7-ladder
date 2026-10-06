@@ -3,7 +3,7 @@ Copyright (c) 2026 Trevor Morris. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Trevor Morris
 -/
-import ES7Ladder.Abstract
+import ES7Ladder.Witness33
 import LeanLedger.MazeLinks
 
 /-!
@@ -42,7 +42,8 @@ def register : List Hall := [
     "super-linear gain.  docs/PLAN.md §10.  Reopen only with a new splitting predictor."⟩,
   ⟨"2-colouring-only induction for ETV", .refuted,
     "Any argument using only caps/cups/gons of a 2-colouring proves AbsP 0, which is false " ++
-    "at ES(7) ([BB] Thm 7), even for 3-local signotopes (our witness).  Narrow reopen: for " ++
+    "at ES(7) ([BB] Thm 7), even for 3-local signotopes (our witness; both proved in Lean by " ++
+    "a verified checker, Witness33.lean).  Narrow reopen: for " ++
     "the rung P(7,5,6) alone the 2-colouring statement is open (Open.absP_7_5_6_twoColouring)."⟩,
   ⟨"next-rung compute: P(7,5,7)@27, P(7,6,6)@31 by SAT on one Mac", .wall,
     "Priced ≥ 811 and ≥ 17,000 CPU h (censored lower bounds, docs/PLAN.md §10); no cloud.  " ++
@@ -58,7 +59,7 @@ def mazeLinks : List Link := [
   ⟨"finer cube splitting", [``P_7_5_7, ``P_7_6_6], []⟩,
   ⟨"2-colouring-only induction for ETV",
     [``Abstract.Literature.baekBalkoWeak7, ``Abstract.not_absP_3_7_7_7_33,
-      ``Abstract.baekBalkoWeak7_of_local],
+      ``Abstract.baekBalkoWeak7_of_local, ``Abstract.baekBalkoWeak7_holds],
     [``Abstract.Open.absP_7_5_6_twoColouring]⟩,
   ⟨"next-rung compute: P(7,5,7)@27, P(7,6,6)@31 by SAT on one Mac", [``P_7_5_7, ``P_7_6_6],
     [``Abstract.Open.firstAbstractFailure]⟩

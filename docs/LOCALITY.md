@@ -18,7 +18,7 @@ Lean: `lean/ES7Ladder/Abstract.lean` (`SigLocal`, `AbsP s k a b n`, `AbsP.mono_s
 | P(6,6,6) @ 17 | 3 types | not measured | the full theory already times out x-sorted (PLAN §3).  Literature hint: Peters–Szekeres' computation and their conjecture refuted by Balko–Valtr are about 2-colourings, which suggests none (unverified, ~70%) |
 | P(7,4,7) @ 17 | (3,6) | **none** | UNSAT 1.3 s.  Same lean-pool control (proved: `absP_7_4_7` from `baekAbstract`) |
 | P(7,5,6) @ 26 | (4,5) | **open: none ≤ s\* ≤ full** | full: UNSAT (Run 1, 82 CPU h).  none: no SAT found (§3) |
-| P(7,7,7) @ 33 | 4 types | **s\* ≥ 4** | our 33-vertex colouring with no 7-cap, 7-cup or weak 7-gon is **3-local** (`data/witness-P777-n33-signone.json`; least non-monotone quadruple span = 4).  Strengthens BB Thm 7 from none to s = 3.  Spans 4, 5: 4 extension tries, all TIMEOUT at 120 s |
+| P(7,7,7) @ 33 | 4 types | **s\* ≥ 4** | our 33-vertex colouring with no 7-cap, 7-cup or weak 7-gon is **3-local** (`data/witness-P777-n33-signone.json`; least non-monotone quadruple span = 4).  **Proved in Lean** by verified checkers (`not_absP_3_7_7_7_33`, `witness33_not_sigLocal_four`, `lean/ES7Ladder/Witness33.lean`).  Strengthens BB Thm 7 from none to s = 3, and proves it (`baekBalkoWeak7_holds`).  Spans 4, 5: 4 extension tries, all TIMEOUT at 120 s |
 
 Readings:
 - **The spectrum is degenerate below k = 7.**  Every rung we could solve with a gon clause, k ≤ 6 and Baek's (7,4,7), holds for arbitrary 2-colourings.  The span parameter carried no information there.  The signotope axiom is a speed-up for those rungs, not a necessity.
@@ -32,6 +32,7 @@ Readings:
 - **The rest of the reduction is axiom-free.**  Caps and cups are monochromatic consecutive-triple paths, gons are a red and a blue path between the same endpoints, and all auxiliaries are one-way definitions (PLAN §1).  None of this uses the axiom.  So the CNF at span s says exactly: "an s-local signotope with no a-cap, b-cup or **weak** k-gon" (Baek–Balko §2.3; for signotopes weak = strong).
 - **The symmetry breaks stay valid.**  The mirror maps a quadruple of span d to one of span d with its sign sequence reversed.  The y-flip (a = b) negates all signs.  Both preserve s-locality, caps/cups/gons, so the mirror lex-leader is sound at every span.  `--sym hs` (projective) is refused below the full theory.
 - **SAT models** are re-checked by the independent checker under the same span (`witness_ok`), and `full_signotope` reports whether the model happens to be a genuine signotope.
+- **The 33-vertex witness is also checked in Lean.**  `lean/ES7Compute/Check.lean` holds the checkers (a reachability DP over vertex pairs for monotone paths and for weak gons, a loop over quadruples for the span condition).  `lean/ES7Ladder/Checker.lean` proves them sound for `SigLocal`, `HasRed`/`HasBlue` and `HasWeakGon`.  `native_decide` runs them on the decoded sign string (`analysis/witness_to_lean.py` generates the data file).
 - Tests (`tests/test_locality.py`, 13): clause counts per span by the hand formula (n−d)·C(d−1,2); a hand-built cube whose only obstruction is a span-4 quadruple (SAT at span 3, UNSAT at 4 and full); cups-caps rungs UNSAT with no axiom (BB Thm 5); split ETV at N/N+1 (BB Thm 6); the 33-vertex witness passes `check`, and the test recomputes its least violating span (4); the driver.
 
 ## 3. P(7,5,6) without the axiom: what was tried
@@ -60,4 +61,3 @@ The solver-found extremal configurations are **saturated even without the axiom*
 
 - **P(7,5,6) abstract UNSAT** is a Run-1-sized job without the axiom, likely larger (P(6,5,6): 18 s → 531 s, ×30).  Not affordable on this budget.
 - **Cheaper SAT hunts**: the keep-M extension is the only instrument that found the control.  More tries at keep 8-10 (2-3 min each) are the next step for P(7,5,6), and the same tool on P(7,5,7)@27 and P(7,6,6)@31 locates the first abstract failure.
-- **A Lean checker** for the 33-vertex witness would turn `not_absP_3_7_7_7_33` from `sorry` into a theorem (a DP over paths, about 150 lines plus its soundness proof).

@@ -17,3 +17,9 @@ subDir = "lean"
 
 [[lean_lib]]
 name = "ES7Ladder"
+
+# Core-only checker code + witness data, precompiled so `native_decide` runs it natively
+# (the IR interpreter is far too slow for the 33-vertex witness, `ES7Ladder/Witness33.lean`).
+[[lean_lib]]
+name = "ES7Compute"
+precompileModules = true

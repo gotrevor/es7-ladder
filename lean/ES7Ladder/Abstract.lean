@@ -29,8 +29,9 @@ true is the rung's **locality** `s*`.  Measurements: `docs/LOCALITY.md`, raw run
 **Finding.**  Every solved rung with a gon clause, `k ≤ 6` (except `(6,6,6)`, beyond the caps)
 and Baek's `(7,4,7)`, holds for **arbitrary** 2-colourings: `s* = none`.  The axiom is first
 needed at `k = 7`: `ES(7)` fails for 3-local signotopes on 33 vertices (`not_absP_3_7_7_7_33`,
-our witness, strengthening [BB] Thm 7 from `s = 0` to `s = 3`).  Whether `P(7,5,6)` needs it
-is open (`Open.absP_7_5_6_twoColouring`).
+proved in `Witness33.lean` by a verified checker on our witness, strengthening [BB] Thm 7 from
+`s = 0` to `s = 3`, which it thereby proves: `baekBalkoWeak7_holds`).  Whether `P(7,5,6)` needs
+it is open (`Open.absP_7_5_6_twoColouring`).
 -/
 
 namespace ES7Ladder.Abstract
@@ -132,7 +133,8 @@ def baekBalkoSplit : Prop :=
 
 /-- **Baek–Balko Theorem 7** (SoCG 2025, p. 13:5): `C_weak(7) > 33`, i.e. some 2-colouring of
 the triples of 33 vertices has no weak 7-gon (a red 7-path or blue 7-path contains one, so it
-has neither of those either). -/
+has neither of those either).  No longer a hypothesis: `baekBalkoWeak7_holds`
+(`Witness33.lean`) proves it from our own 3-local witness. -/
 def baekBalkoWeak7 : Prop := ¬ AbsP 0 7 7 7 33
 
 /-- **Baek's `P(m,4,m)` for 2-colourings** ([Baek] Thm 1.6; **machine-checked** in lean-pool,
@@ -219,15 +221,8 @@ theorem absP_7_5_6_signotope : AbsP 25 7 5 6 26 := by
 
 /-! ### The axiom is needed at `k = 7` -/
 
-/-- **`ES(7)` fails for 3-local signotopes on 33 vertices**: the colouring in
-`data/witness-P777-n33-signone.json` has no red 7-path, no blue 7-path and no weak 7-gon
-(`./es7 check`: `witness_ok`), and every quadruple of span `≤ 3` is monotone (its first
-non-monotone quadruple has span 4).  This strengthens [BB] Thm 7 (`baekBalkoWeak7`, span 0).
-Found by `analysis/locality.py --extend --base-sig none --keep 10 --seed 4` (88 s).
-Proof: by the witness; a verified Lean checker for it is not written (confidence ~97%: two
-independent Python checks agree). -/
-theorem not_absP_3_7_7_7_33 : ¬ AbsP 3 7 7 7 33 := by
-  sorry
+/- `not_absP_3_7_7_7_33 : ¬ AbsP 3 7 7 7 33`, **proved** by a verified checker on our 33-vertex
+witness, lives in `ES7Ladder/Witness33.lean` (it needs `Checker.lean`, which imports this file). -/
 
 /-- [BB] Thm 7 follows from our 3-local witness by monotonicity. -/
 theorem baekBalkoWeak7_of_local (h : ¬ AbsP 3 7 7 7 33) : baekBalkoWeak7 :=
