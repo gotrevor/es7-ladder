@@ -1,0 +1,15 @@
+{"experiment": "split", "run_id": "run1-P756-n26", "lo": 30.0, "hi": 120.0, "variants": ["hs"], "picked": {"1536": 34.726, "3147": 72.708, "2623": 50.149}, "jobs": 2, "cap": 300.0, "deadline_s": 570.0, "seed": 3, "t": "2026-10-05T22:02:52"}
+{"id": "1536", "variant": "hs", "child": 0, "result": "UNSAT", "time": 47.11}
+{"id": "1536", "variant": "hs", "child": 1, "result": "UNSAT", "time": 13.6}
+{"id": "1536", "variant": "base", "child": 0, "result": "UNSAT", "time": 77.88}
+{"id": "3147", "variant": "hs", "child": 0, "result": "UNSAT", "time": 47.98}
+{"id": "3147", "variant": "base", "child": 0, "result": "UNSAT", "time": 81.28}
+{"id": "3147", "variant": "hs", "child": 1, "result": "UNSAT", "time": 24.32}
+{"id": "3147", "variant": "hs", "child": 3, "result": "UNSAT", "time": 3.85}
+{"id": "3147", "variant": "hs", "child": 2, "result": "UNSAT", "time": 12.71}
+{"id": "2623", "variant": "hs", "child": 0, "result": "UNSAT", "time": 30.94}
+{"id": "2623", "variant": "hs", "child": 1, "result": "UNSAT", "time": 12.18}
+{"id": "2623", "variant": "hs", "child": 2, "result": "UNSAT", "time": 29.17}
+{"id": "2623", "variant": "hs", "child": 3, "result": "UNSAT", "time": 9.51}
+{"id": "2623", "variant": "base", "child": 0, "result": "UNSAT", "time": 89.56}
+{"summary": true, "pairs": [{"id": "1536", "run1_s": 34.726, "base": 77.88, "base_result": "UNSAT", "hs": {"n": 2, "sum": 60.71, "max": 47.11, "complete": true}}, {"id": "3147", "run1_s": 72.708, "base": 81.28, "base_result": "UNSAT", "hs": {"n": 4, "sum": 88.86, "max": 47.98, "complete": true}}, {"id": "2623", "run1_s": 50.149, "base": 89.56, "base_result": "UNSAT", "hs": {"n": 4, "sum": 81.8, "max": 30.94, "complete": true}}]}
