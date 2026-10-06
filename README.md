@@ -31,5 +31,6 @@ Solvers: `cadical` (brew, run with Heule–Scheucher's options) and `kissat` bin
 - `runs/<run-id>/`: a run's config, append-only results JSONL and any witness (git-ignored).
 - `data/`: probe results (JSONL, one record per cube, summary last).
 - `docs/PLAN.md`: the record.
+- `docs/GPU.md`, `gpu/`, `tests/test_gpu.py`: why the GPU does not help (prototypes + measurements; verdict: not worth it).
 
 License: Apache-2.0.

@@ -16,6 +16,10 @@ elif [ "$1" = dpll ] || [ "$1" = dpllg ]; then
     clang -O3 -march=native "$here/$1.c" -o "$out"
   fi
   echo "$out"
+elif [ "$1" = sweep_bench ]; then
+  out="$here/bin/sweep_bench"
+  clang -O2 -fobjc-arc -framework Metal -framework Foundation "$here/sweep_bench.m" -o "$out"
+  echo "$out"
 elif [ "$1" = gpu ]; then
   out="$here/bin/gpu"
   if [ ! -x "$out" ] || [ "$here/gpu.m" -nt "$out" ] || [ "$here/host_cnf.h" -nt "$out" ] || [ "$here/dpll_core.h" -nt "$out" ]; then

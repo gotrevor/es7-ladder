@@ -153,4 +153,5 @@ Then start the Lean bridge (§6).
 1. **Authorize Run 1** (≤ 150 CPU h, answer only), and say whether it may use more than 6 cores when the other agent is idle.
 2. *(withdrawn 2026-10-05: no author outreach; novelty is a `papers followups` literature check, not an email.)*
 3. **Proof plan**: whether Run 2 (LRAT, check-and-discard) is wanted at all, or only after a Lean port of EmptyHexagonLean is under way.
-4. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).
+4. Noted, no decision needed: a GPU port was evaluated and rejected ([GPU.md](GPU.md): GPU ≈ 0.5-2 cadical cores at n=26, worse higher up).
+5. Noted, no decision needed: g(6) in the x-sorted encoding stays out of the test suite (it times out at 10 min).  The suite covers g(6) via `--sym hs` and covers the x-sorted pipeline through P(6,5,6), P(7,4,7) and P(7,5,5).

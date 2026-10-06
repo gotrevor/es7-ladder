@@ -1,0 +1,25 @@
+{"probe": "enum-knuth", "instance": "P(5,5,5)", "n": 9, "nodes_est": 1038000.0, "nodes_se": 36000.0}
+{"probe": "enum-knuth", "instance": "P(6,5,5)", "n": 15, "nodes_est": 2180000000000000.0, "nodes_se": 1440000000000000.0}
+{"probe": "enum-knuth", "instance": "P(7,4,7)", "n": 17, "nodes_est": 3200000000000000.0, "nodes_se": 2900000000000000.0}
+{"probe": "enum-knuth", "instance": "P(6,5,6)", "n": 16, "nodes_est": 5.52e+18, "nodes_se": 5.4e+18}
+{"probe": "enum-knuth", "instance": "P(7,5,5)", "n": 21, "nodes_est": 1.8e+21, "nodes_se": 1.6e+21}
+{"probe": "enum-knuth", "instance": "P(7,5,6)", "n": 26, "nodes_est": 1.16e+25, "nodes_se": 8.6e+24}
+{"probe": "enum-knuth", "instance": "P(7,7,7)", "n": 33, "nodes_est": 1.08e+35, "nodes_se": 1.1e+35}
+{"probe": "enum-exact", "instance": "P(5,5,5)", "n": 9, "nodes": 1083351, "seconds": 0.043, "result": "UNSAT"}
+{"probe": "dpll-vs-cadical", "instance": "P(6,5,5)", "n": 15, "dpll_decisions": 3276, "dpll_s": 0.069, "cadical_s": 0.13, "note": "P(6,5,5) cadical time from PLAN \u00a73; others run side by side here (2 jobs, machine load 35-60)"}
+{"probe": "dpll-vs-cadical", "instance": "P(7,4,7)", "n": 17, "dpll_decisions": 7158, "dpll_s": 0.183, "cadical_s": 0.53, "note": "P(6,5,5) cadical time from PLAN \u00a73; others run side by side here (2 jobs, machine load 35-60)"}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,5)", "n": 21, "dpll_decisions": 12769, "dpll_s": 0.581, "cadical_s": 0.82, "note": "P(6,5,5) cadical time from PLAN \u00a73; others run side by side here (2 jobs, machine load 35-60)"}
+{"probe": "dpll-vs-cadical", "instance": "P(6,5,6)", "n": 16, "dpll_decisions": 1510255, "dpll_s": 51.3, "cadical_s": 46.3, "note": "P(6,5,5) cadical time from PLAN \u00a73; others run side by side here (2 jobs, machine load 35-60)"}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 3644, "dpll_decisions": 47173, "dpll_s": 5.04, "dpll_result": "UNSAT", "cadical_s": 0.92}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 695, "dpll_decisions": 275855, "dpll_s": 26.6, "dpll_result": "UNSAT", "cadical_s": 1.84}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 463, "dpll_decisions": 651152, "dpll_s": 72.9, "dpll_result": "UNSAT", "cadical_s": 8.59}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 750, "dpll_decisions": 1316138, "dpll_s": 141.8, "dpll_result": "UNSAT", "cadical_s": 9.63}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 3113, "dpll_decisions": 3694592, "dpll_s": 540.1, "dpll_result": "TIMEOUT", "cadical_s": 48.36}
+{"probe": "dpll-vs-cadical", "instance": "P(7,5,6)", "n": 26, "L16_cube": 2197, "dpll_decisions": 4955129, "dpll_s": 538.0, "dpll_result": "UNSAT", "cadical_s": 59.53}
+{"probe": "gpu-dpll", "engine": "gpu", "result": "TIMEOUT", "cubes": 1024, "unsat_cubes": 0, "sat_cubes": 0, "decisions": 196608, "conflicts": 178121, "propagations": 272634118, "seconds": 52.766, "gpu_seconds": 52.743, "launches": 3, "decisions_per_s": 3726.0, "props_per_s": 5166900.0, "unfinished": 1024, "rounds": 4780025, "clause_visits": 3763723244, "sc_bytes": 56}
+{"probe": "gpu-dpll", "engine": "gpu", "result": "TIMEOUT", "cubes": 4500, "unsat_cubes": 0, "sat_cubes": 0, "decisions": 720000, "conflicts": 636323, "propagations": 985207875, "seconds": 54.645, "gpu_seconds": 54.584, "launches": 5, "decisions_per_s": 13176.0, "props_per_s": 18029000.0, "unfinished": 4500, "rounds": 17285556, "clause_visits": 13598558442, "sc_bytes": 56}
+{"probe": "gpu-dpll", "engine": "gpu", "result": "UNSAT", "cubes": 877, "unsat_cubes": 877, "sat_cubes": 0, "decisions": 1509378, "conflicts": 1510253, "propagations": 904793126, "seconds": 348.803, "gpu_seconds": 348.353, "launches": 138, "decisions_per_s": 4327.3, "props_per_s": 2594000.0, "unfinished": 0, "rounds": 38444597, "clause_visits": 6393870507, "sc_bytes": 56}
+{"probe": "gpu-dpll", "engine": "gpu", "result": "TIMEOUT", "cubes": 18000, "unsat_cubes": 0, "sat_cubes": 0, "decisions": 2592000, "conflicts": 2258544, "propagations": 3508821352, "seconds": 60.548, "gpu_seconds": 60.377, "launches": 9, "decisions_per_s": 42809.0, "props_per_s": 57951000.0, "unfinished": 18000, "rounds": 61835780, "clause_visits": 48474423688, "sc_bytes": 56}
+{"probe": "gpu-dpll", "engine": "gpu", "cubes": 72000, "decisions": 4608000, "propagations": 5361791776, "seconds": 60.043, "decisions_per_s": 76746.0, "props_per_s": 89300000.0, "clause_visits": 74872874928, "note": "the 4500 L16 cubes x16 (duplicates), throughput only"}
+{"probe": "gpu-sweep-bench", "clauses": 135282, "bundles": 256, "lanes": 8192, "clause_word_evals_per_s": 20273000000.0, "note": "dense 32-lane bitplane sweep, P(7,5,6)@26 CNF"}
+{"probe": "cpu-dpll-stats", "instance": "P(7,5,6)", "n": 26, "cubes": 8, "decisions": 131072, "propagations": 167302748, "rounds": 2917787, "clause_visits": 2186738110, "note": "dpllg (occurrence-list propagation): per decision 1276 props, 22.3 BFS rounds, 16,700 clause visits"}
