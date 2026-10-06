@@ -278,3 +278,9 @@ Consequences for the next rung:
 3. Any real speed-up has to come from the encoding or symmetry, not the cube split.
 
 **Run 1 result (2026-10-06 06:3x): UNSAT.**  All 49,582 subcubes UNSAT, 82.0 CPU h (sessions: 12 jobs, then 6), 0 timeouts, 0 unresolved, no SAT.  P(7,5,6) holds at 26 for x-sorted signotopes, hence for point sets with distinct x (answer-only; no LRAT).  Lean: `P_7_5_6` docstring updated, `sorry` stands.
+
+**Next-rung pricing (2026-10-06, after Run 1; 6 jobs, censored means = LOWER bounds):**
+- P(7,5,7)@27, L=16+HS (68,318 subcubes): 16/36 sampled subcubes timed out at 90 s, 0 SAT → **≥ 811 CPU h** (95% CI on the censored mean 541-1083); true cost likely several× that.  ≥ 5.6 days wall on 6 cores.
+- P(7,6,6)@31, L=16+HS: 17/24 timed out at 120 s → ≥ 902 CPU h.  L=20+HS (777,214 subcubes): 16/24 timed out at 120 s → **≥ 17,000 CPU h**.  Finer cubes don't help; this rung is ES(7)-scale.
+- Lognormal fits (σ ≈ 5-6) are meaningless at this censoring and are ignored.
+Verdict: the ladder stalls after P(7,5,6) on one Mac unless the encoding/symmetry break improves (§10: cube splitting is not the lever).

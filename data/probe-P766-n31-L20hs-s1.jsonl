@@ -1,0 +1,25 @@
+{"cube": 596853, "result": "UNSAT", "time": 0.06}
+{"cube": 267459, "result": "UNSAT", "time": 0.06}
+{"cube": 519501, "result": "TIMEOUT", "time": 120.01}
+{"cube": 140891, "result": "TIMEOUT", "time": 120.02}
+{"cube": 123646, "result": "TIMEOUT", "time": 120.02}
+{"cube": 66172, "result": "TIMEOUT", "time": 120.02}
+{"cube": 471325, "result": "TIMEOUT", "time": 120.01}
+{"cube": 495185, "result": "TIMEOUT", "time": 120.01}
+{"cube": 98418, "result": "UNSAT", "time": 0.07}
+{"cube": 511554, "result": "UNSAT", "time": 0.06}
+{"cube": 683244, "result": "TIMEOUT", "time": 120.02}
+{"cube": 398055, "result": "TIMEOUT", "time": 120.02}
+{"cube": 220153, "result": "TIMEOUT", "time": 120.02}
+{"cube": 29724, "result": "TIMEOUT", "time": 120.01}
+{"cube": 2208, "result": "UNSAT", "time": 0.07}
+{"cube": 408744, "result": "TIMEOUT", "time": 120.01}
+{"cube": 729633, "result": "UNSAT", "time": 0.09}
+{"cube": 453789, "result": "TIMEOUT", "time": 120.01}
+{"cube": 756589, "result": "UNSAT", "time": 0.07}
+{"cube": 239874, "result": "UNSAT", "time": 0.08}
+{"cube": 636944, "result": "TIMEOUT", "time": 120.01}
+{"cube": 467022, "result": "TIMEOUT", "time": 120.01}
+{"cube": 279267, "result": "TIMEOUT", "time": 120.01}
+{"cube": 619869, "result": "TIMEOUT", "time": 120.01}
+{"summary": true, "solved": 8, "timeouts": 16, "sat": 0, "mean_s": 80.03, "median_s": 120.01, "max_s": 120.02, "total_cpu_h_est": 17278.44, "total_cpu_h_95ci": [12961.84, 21594.59], "censored_is_lower_bound": true, "deadline_cut": 0, "lognormal_mu_sigma": [5.7, 6.0], "lognormal_total_cpu_h": 4236598765300.65}
