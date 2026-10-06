@@ -2,12 +2,14 @@
 
 **Question.**  Does P(7,5,6) at 26 hold for *arbitrary* 2-colourings of triples (no signotope axiom, `AbsP 0 7 5 6 26`, Lean `Abstract.Open.absP_7_5_6_twoColouring`)?  If so, a purely combinatorial proof may exist.
 
-**Answer so far.**
-- No counterexample: every hunt below came back empty, including structured ones (§1).  Weak evidence, but stronger than before.
-- No human proof.  Baek's `a = 4` argument breaks at its first structural lemmas when `a = 5` (§3).
-- Reduction found and proved in Lean: P(7,5,6) for 2-colourings follows from Baek's theorem plus a decomposition conjecture **L1** at (5,5) and (5,6) (`Human.absP_7_5_6_of_pascalSplit`).  L1 is computer-checked exhaustively on small sets, sampled on large ones, and not proved by hand for any `a`, not even Baek's `a = 4` (§4).
+**Answer so far** (round 2, 2026-10-06; probability log in §9).
+- No counterexample to P(7,5,6) for 2-colourings: every hunt came back empty (§1), and the 17 least splittable colourings found in round 2 do not extend to 26 vertices at any placement (§8).
+- **L1(5,6) is false** (§8): 32 colourings on 23-25 vertices with no Pascal split, each re-checked by two independent instruments.  The round-1 reduction `absP_7_5_6_of_pascalSplit` is therefore vacuous.
+- **The route reopens one level finer as L2(5,6)**: a (7,5,6)-free set splits into a (5,5,4)-, a (5,4,5)- and a (6,4,6)-free part, 7 + 7 + 11.  Every leaf is Baek's theorem, the reduction is proved in Lean (`absP_7_5_6_of_pascalSplit3`), and L2 holds on all 32 L1 counterexamples.
+- No human proof, and no definable split rule (§6): 24 rules tried, all fail somewhere.  The best, Baek's α-statistic Pascal strip, is exact on every (4,5) colouring but fails from (4,7) and (5,5) on.
+- Sibling constraint (§7): the strong-gon version of the a = 4 split is false at (4,7), so any proof of L1 on Baek's column has to use weak gons, and has to use them at the global scale.
 
-Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (12).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py`.
+Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (21).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py` (now with `--sym`), and from round 2 `analysis/split_rules.py`, `analysis/strong_sibling.py`, `analysis/l1_nosplit_check.py`, `analysis/extend_witness.py`.
 
 ## 1. Counterexample hunts (≤ 2 cores, ~45 min of solver time)
 
@@ -84,7 +86,7 @@ The verifier has teeth (`--teeth` demands the impossible `B` and returns COUNTER
 - *Mechanism to prove it*: none known, not even at `a = 4`.  No canonical split rule works: neither ends of (b−1)-cups (fails in 8 of 12 P(7,4,7) colourings) nor their trims.
 - *Sibling test*: the same decomposition off the diagonal, at (7,7,7) → (6,7,6) + (6,6,7), is **false**.  Both parts would have ≤ 16 vertices (Peters–Szekeres: strong-6-gon-free 2-colourings have ≤ 16 points, and weak-free implies strong-free), and 16 + 16 < 33 = our witness.  So L1 must use the single gon type of the diagonal.  The strong-gon version should also fail somewhere on the `a = 4` column (Balko–Valtr's strong counterexamples for (n, 4, n)); not tested.
 
-## 5. Verdict
+## 5. Verdict (round 1; superseded by §8-§9)
 
 - **Counterexample**: none found.  P(7,5,6) for 2-colourings: ~65%.
 - **Human proof**: not found.  Baek's skeleton breaks at Lemmas 5.1, 5.6 and 5.2 (§3, witnesses).  The problem reduces, with a Lean-checked reduction, to **L1(5,5) and L1(5,6)**.  L1(5,5) is computer-verified up to 11 vertices and L1(5,6) only sampled.  Confidence: L1(5,5) ~85%, L1(5,6) ~55%, a hand proof of L1 within reach of the methods here ~15%.
@@ -92,3 +94,115 @@ The verifier has teeth (`--teeth` demands the impossible `B` and returns COUNTER
 - **Next**: exhaust L1(5,5) at m = 12-14 (needs a stronger 2QBF, or symmetry breaking in `l1_verify.py`), then look for a hand proof of L1 at `a = 4`, the transversal cup.  A hand proof there would be a second proof of Baek's theorem with an induction that might lift to a = 5.
 
 [Baek] J. Baek, On the Erdős–Tuza–Valtr conjecture, arXiv 2206.04260.  [BB] J. Baek, M. Balko, The Erdős–Szekeres conjecture revisited, SoCG 2025 (`~/personal/papers/baek-balko-2025-erdos-szekeres-signotopes.pdf`).
+
+---
+
+# Round 2 (2026-10-06)
+
+Solver wall ≈ 55 min on ≤ 2 cores (machine load 40).  Data: `data/split-rules-2026-10-06.jsonl`, `data/strong-sibling-2026-10-06.jsonl`, `data/l1-round2-2026-10-06.jsonl`, `data/l1-verify-2026-10-06.jsonl`, witnesses `data/strong-P747-n17.json` and `data/l1-56-nosplit-{1..17}.json`.
+
+## 6. Split rules: twenty-four tried, none survives
+
+A *rule* is a definable choice of `B`.  A rule that survives every small case is a proof skeleton.  `analysis/split_rules.py rules A B --m M (--all | --samples N | --bb | --signotope | --witness F)` evaluates them, and `--out` stores each first failure's colouring.  Failure counts are below.  "all" means every colouring (enumerated with blocking clauses); otherwise the colourings are in-process SAT samples (random assumption cubes).
+
+| Rule (B = …) | (4,5) m=7, all 2052 | (4,6) m=11, 200 | (5,5) m=14, 100 | (5,6) m=25, 20 BB |
+|---|---|---|---|---|
+| R: right ends of (b−1)-cups | 1838 | 183 | 92 | 19 |
+| L: left ends of (b−1)-cups | 1838 | 190 | 96 | 19 |
+| A = right ends of (a−1)-caps | 1498 | 169 | 92 | 20 |
+| A = left ends of (a−1)-caps | 1498 | 160 | 93 | 19 |
+| whichever of those four is valid | 656 | 108 | 76 | 17 |
+| R or L | 1624 | 173 | 88 | 18 |
+| Baek's Δ (leftmost of β-rows 1..b−2) | 672 | 118 | (a=4 only) | |
+| Δ with Baek's mirror choice | 682 | 112 | | |
+| Δ or mirror-Δ | 288 | 69 | | |
+| right / left ends of all weak (b−1)-gons | 756 / 756 | 108 / 122 | | |
+| R ∪ ends of leftover (3,b−2)-gons (3 variants) | 521-708 | 99-110 | | |
+| cut: left gon-ends before c, right gon-ends after (any c) | 312 | 74 | | |
+| greedy, A first or B first, left-right or right-left (4 rules) | 360-566 | 78-110 | 60-68 | 14-16 |
+| **Pascal strip** of the α-statistic, `S` only | 0 | 12 / 300 | 20 | |
+| strip of `S` or of its mirror | 0 | 0 / 300 | 14 | |
+| **strip4**: both slope labellings (cap-start, cap-end) × `S`, mirror | 0 | 0 / 300 | 8 | 0 |
+| strip4 with ≤ 2 vertices flipped | 0 | 0 | 0 | (see below) |
+
+**The Pascal strip** is the one principled rule.  Baek's α-statistic (Moshkovitz–Shapira labels, [Baek] §3) maps an a-cap-free set injectively into `T_{a,b}`, i.e. into the (a−2)-subsets `{α_i + i − 1}` of `[a+b−4]`.  Pascal's rule for `|T_{a,b}|` is "subsets containing `k`, or not", and the rule takes `B` = the points whose subset contains `k`.  For `a = 4` this is the hook `{α = k} ∪ {β = k−1, α < k}`.  It is a cup set by Baek's Cor. 4.3: equal α gives label 2, equal β gives label 1, and a row point always precedes a column point.  Results for strip4:
+- exact on **every** (4,5) colouring (m = 5, 6, 7: 65 + 484 + 2052; none exist at 8);
+- every (4,6) sample: 1189 at m = 8..11, including 89 Baek–Balko subsets;
+- fails at (4,7): 6 of 200 at m = 16;
+- fails at (4,8): 2 of 60 at m = 22;
+- fails at (5,5): 8 of 100 at m = 14;
+- not exact at (5,6) on 6 of 20 in-process samples at m = 25.  Counting the flips needed to reach a valid split from the nearest strip: 14 need none, 1 needs one, 4 need two, and 1 needs ≥ 4 (it is an L1 counterexample, §8).
+
+On realizable-type colourings it does better.  On signotopes (`--signotope`, `./es7 solve` with the full axiom) it failed only once in 140: 0/30 at (4,7), 0/40 at (5,5), 0/20 at (4,8), 1/50 at (5,6).  On Baek–Balko subsets it never failed: 0/20 at (5,6), 0/89 at (4,7).  So the strip is the right *first approximation* for point sets, and the corrections grow with the rung.  It is not a proof skeleton.
+
+Lean: `Refuted.junctionSplits_fail_4_5` (the four junction splits, defined in Lean, all fail on one 7-vertex colouring); the strip rule is defined (`stripOf`, `stripCandidates`, `alphaStat`, `capStartLabel`, `capEndLabel`), with `Open.strip_4_5` and `Open.strip_4_6` and refutations `Refuted.strip_fails_4_7` and `Refuted.strip_fails_5_5`.
+
+**Hand-proof attempt at a = 4 (L1(4,b), the transversal cup).**  Reformulated, L1(4,n) says: a 4-cap-free, n-cup-free, (3,n−1)-gon-free colouring has a cup set `B` of ≤ n−2 points hitting every weak (n−1)-gon, of type (2,n−1) (an (n−1)-cup) or (3,n−2).  What I can prove:
+- `R(S)` (right ends of (n−1)-cups) and `L(S)` are cup sets of size ≤ n−2.  The cup-set part is the junction argument.  If |R| = n−1, R is itself an (n−1)-cup whose start also starts one, and Baek's Lemma 5.1 then gives a (3,n−1)-gon.  So **R is a valid B unless S∖R has a (3,n−2)-gon**.
+- For the strips `H_1` (column α = 1) and `H_n` (top row = R), `S ∖ H_k` is (n−1)-cup-free.  For `H_1`: a cup in `{α ≥ 2}` starts at a point with a label-1 edge into it, which extends the cup leftward (Baek's (**)).
+- Weak-gon-freeness at type (3,n−1) is a *chord* property: every (n−1)-cup from x to z has every chord xwz blue, w on the cup or not.  The strong version drops "on the cup", which is exactly what §7 shows cannot be dropped.
+
+What I cannot prove is that some strip leaves no (3,n−2)-gon.  That is false from b = 7 on anyway: the surviving gons are repaired by swapping one or two strip vertices for top-row points.  An example at (4,7): `H_1 = {0,1,2,3,7}`, and the gon 5..14 with chord 10 is killed by swapping 7 for 14.  No hand proof of L1(4,b) for any b ≥ 5.
+
+## 7. The strong-gon sibling: a proof must use weakness, globally
+
+A *strong* gon's cap and cup share only their ends.  For point sets weak = strong.  For 2-colourings strong-freeness is the weaker hypothesis.  `analysis/strong_sibling.py` uses a CEGAR: a cups-caps CNF, with strong gons excluded lazily.
+
+| Strong rung (2-colourings) | At the weak threshold | Control below |
+|---|---|---|
+| (5,4,5) | UNSAT at 8 | SAT at 7 |
+| (6,4,6) | UNSAT at 12 (578 rounds; the generic checker agrees, 586) | SAT at 11 |
+| (6,5,5) | UNSAT at 15 (16577 rounds) | SAT at 14 |
+| **(7,4,7)** | **SAT at 17**: `data/strong-P747-n17.json` | — |
+| (7,5,6) | TIMEOUT at 26 (300 s, 40441 rounds) | — |
+
+The 17-vertex witness has no 4-cap, no 7-cup and no strong (3,6)-gon.  The tests re-check this by brute force over vertex subsets.  It does have weak (3,6)-gons, as Baek's theorem forces, and `./es7 check` reports one.  Consequences, all in Lean:
+- `Refuted.not_d1OnStrong_4_7`: the strong (7,4,7) is false for 2-colourings.  This is consistent with Balko–Valtr's strong counterexamples, which Baek's intro cites.
+- `Refuted.not_pascalSplitStrong_4_7`: the strong split L1-strong(4,7) is false.  The strong (6,4,6) bound (11, computed) and the (6,3,7) bound (5, cups-caps) would cap strong-free sets at 16.
+- L1-strong(4,7) nevertheless held on all 20 sampled 16-vertex strong-free colourings.  It fails only where the count does.
+
+**Mechanism verdict.**  Any argument for L1 on Baek's column that would also work for strong gons is dead at b = 7.  That covers junction arguments, Baek's Lemma 5.1 (whose gon is strong) and every path-length/label rule whose correctness uses only path endpoints.  Since the strong split survives at 16 vertices, the weakness has to enter globally, near the extremal size.  Locally the strong and weak worlds look alike.  In Baek's own proof the weak gon enters at Lemma 5.2: the cup `C1` may pass through the cap's middle vertex `q`.  That is the lemma whose a = 5 analog round 1 refuted.  The strip rule failing first at (4,7), the same rung where the strong sibling first diverges, fits this picture but proves nothing.
+
+## 8. L1(5,6) is false; L2(5,6)
+
+`analysis/split_rules.py l1 5 6 --m M --samples N --seed S` draws colourings in-process (random assumption cubes on the `l1_verify` CNF) and decides L1 on each by CEGAR.  Round 1 had 40 es7-drawn samples, all of which split.  Round 2:
+
+| m | samples | L1 fails |
+|---|---|---|
+| 25 | 20 + 60 + 200 + 300 (in-process); 109 Baek–Balko subsets; 40 signotopes | 0 + 3 + 4 + 11; 0; 0 |
+| 24 | 200 + 300 | 4 + 4 |
+| 23 | 400 | 6 |
+| 22, 20, 18 | 300 each | 0 |
+| ≤ 11 | **exhaustive** (`l1_verify.py --sym`, m = 3..11; m = 12 TIMEOUT at 400 s) | 0 |
+
+That is about 3% at m = 25, with failures also at 24 and 23 where the count leaves one or two vertices of slack.  So the failure is structural, not just tightness.  Each stored counterexample (`data/l1-56-nosplit-{1..17}.json`) is checked three ways:
+- `./es7 check`: (7,5,6)-free, no axiom;
+- no split by the CEGAR;
+- no split by `analysis/l1_nosplit_check.py`, which enumerates every forbidden structure by brute force over subsets and path interiors, then asks one SAT question to two solvers (cadical, glucose).  Its positive control: w25 splits 14 + 11, re-verified by brute force in the tests.
+
+Lean: `Refuted.l1Witness25`, `Refuted.not_pascalSplit_5_6`.
+
+**P(7,5,6) survives them.**  `analysis/extend_witness.py` fixes every old triple and tries every placement of the new vertices: 26 placements per 25-vertex witness, 325 per 24, 2600 per 23.  All 17 are UNSAT at 26.  Its control: w25 with a vertex deleted extends back, SAT.  Lean: `Refuted.l1Witness25_noExtension`.
+
+**L2(5,6)** (`PascalSplit3`) refines the split once on the (6,5,5) part, so every leaf is Baek's theorem or its flip: `V = A₁ ⊔ A₂ ⊔ B` with A₁ (5,5,4)-free (≤ 7), A₂ (5,4,5)-free (≤ 7) and B (6,4,6)-free (≤ 11).  The reduction is proved: `absP_7_5_6_of_pascalSplit3`, from `Literature.baekOn` and L2, with no use of L1(5,5) or of the SAT result for P(6,5,5).  Evidence: on all 32 L1 counterexamples (17 stored + 15 in the m = 24/25 `l2` runs) the partition exists (`--parts "5,4;4,5;4,6"`, 7 + 7 + 11 at m = 25, classes re-verified by brute force in the tests).  So does the other one-step refinement (6,5,5) + (5,4,5) + (5,3,6), 14 + 7 + 4.  On every other sample L1 splits, and L2 follows wherever L1(5,5) splits the (6,5,5) part.  L1(5,5) has never been seen to fail: 685 new samples at m = 13, 14.
+
+**Difficulty check for L2.**
+- *Proved implication*: L2(5,6) ∧ Baek ⇒ P(7,5,6) for 2-colourings (Lean, no sorry).
+- *Unproved premise*: L2 for every size of colouring.
+- *Mechanism*: none.  The strip rule's leaves would be strips of strips, which inherit its failures.  The strong-sibling constraint (§7) applies one column over.
+- *Sibling*: L2 cannot be tested against the off-diagonal ES(7) sibling, because the Pascal recursion is diagonal-only.
+
+## 9. Probability log
+
+| Date | Quantity | Value | Moved by |
+|---|---|---|---|
+| 2026-10-06 r1 | P(7,5,6) holds for 2-colourings | 65% | 51 cups-caps-extremal colourings, none contains a counterexample |
+| 2026-10-06 r1 | L1(5,6) true | 55% | 40 samples split |
+| 2026-10-06 r1 | hand proof of L1 within reach | 15% | reduction found, no mechanism even at a = 4 |
+| 2026-10-06 r2 | **L1(5,6) true** | **0%** (−55) | 32 counterexamples at m = 23-25, two independent no-split checks (§8) |
+| 2026-10-06 r2 | L1(5,5) true | 80% (−5) | 685 more clean samples, but its sibling failed at ~3%, a rate 60 samples could not see, and m = 12 exhaustive timed out |
+| 2026-10-06 r2 | L2(5,6) true | 50% (new) | holds on all 32 L1 failures in both refinements; the same "clean on first samples" caution that L1 deserved |
+| 2026-10-06 r2 | **hand proof via a Pascal-type split within reach** | **4%** (−11) | L1 dead; L2 has three parts and no rule; the best rule (strip) fails from (4,7)/(5,5) on; the strong sibling (§7) shows a proof must use weak gons globally, near the extremal size, which is the hard part of Baek's own proof; not even L1(4,b) has a hand proof.  ≈ P(L2) × P(a mechanism exists and is findable) ≈ 0.5 × 0.08 |
+| 2026-10-06 r2 | P(7,5,6) holds for 2-colourings | 67% (+2) | the least splittable colourings found, presumably the most irregular, do not extend to 26 at any placement; the strong version is undecided (TIMEOUT), so it gives no evidence either way |
+
+**Most promising next step (round 3).**  Try to kill L2(5,6) by a *targeted* 2QBF.  The outer CNF is a (7,5,6)-free colouring at m = 23-25 that agrees with one of the 32 L1 failures on a random 60-80% of its triples.  The inner checks the 3-part partition (`l1_nosplit_check.partition`).  Each round adds "defeat this partition", the `l1_verify` refinement loop with three parts.  A counterexample would close the Pascal family (L2 is its weakest form whose leaves are Baek) and push the hand-proof probability below 1%.  If none turns up near the L1 failures, look at what the third part buys: compare the 2-part obstruction (which structures make every A too big) with the 3-part partition on the same colouring.

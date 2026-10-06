@@ -189,16 +189,17 @@ theorem absP_7_5_6_of_pascalSplit (hB : Literature.baekOn) (hL55 : PascalSplit 5
 
 namespace Open
 
-/-- **L1(5,6)**: the open content of the reduction.  Evidence: all 40 sampled colourings of
-`P(7,5,6)` without the axiom (`m = 18, 22, 25`, solver-drawn with random cubes) split
-(`data/pascal-split-2026-10-06.jsonl`, `analysis/pascal_split.py`).  Sampled, not exhaustive.
-Confidence ~65% (the samples are solver-biased; nothing excludes a rare unsplittable colouring). -/
+/-- **L1(5,6)**, the open content of the first reduction.  **REFUTED in round 2**
+(`Refuted.not_pascalSplit_5_6`): 32 unsplittable `(7,5,6)`-free colourings on 23, 24 and 25
+vertices, about 3% of in-process SAT samples at `m = 25` (round 1's 40 samples missed them).
+Exhaustive for `m ≤ 11` (`l1_verify.py --sym`); kept as the name the Maze rows cite. -/
 def pascalSplit_5_6 : Prop := PascalSplit 5 6
 
 /-- **L1(5,5)**.  Exhaustive (2QBF refinement, `analysis/l1_verify.py`, with a teeth test) for
-every colouring on `m ≤ 11` vertices; `m = 12` and `14` sampled (36 colourings, all split);
-`m = 12, 13, 14` not exhaustive (`m = 11` took 498 rounds, 264 s; the cap is 300 s).  Data:
-`data/l1-verify-2026-10-06.jsonl`, `data/pascal-split-2026-10-06.jsonl`.  Confidence ~85%. -/
+every colourings on `m ≤ 11` vertices (round 2: 53 s with `--sym`; `m = 12` TIMEOUT at 590 s);
+sampled: 36 (round 1) + 600 at `m = 13, 14` + 85 Baek–Balko subsets at 14 (round 2), all split.
+Data: `data/l1-verify-2026-10-06.jsonl`, `data/l1-round2-2026-10-06.jsonl`.  Confidence ~80%
+(down from 85%: its sibling L1(5,6) failed at a rate that 60 samples could not see). -/
 def pascalSplit_5_5 : Prop := PascalSplit 5 5
 
 /-- **L1 on the `a = 4` column**, a different route to Baek's theorem: the `B` part is then a
@@ -212,6 +213,79 @@ def pascalSplit_4 : Prop := ∀ b, 5 ≤ b → PascalSplit 4 b
 (Baek, flip), `(5,5)` (`--sig none` UNSAT, `Abstract.absP_6_5_5`).  Open from `(5,6)` on.
 Confidence ~55% for `(5,6)`, lower for the whole diagonal. -/
 def firstDiagonal : Prop := ∀ a b, 4 ≤ a → 4 ≤ b → D1On a b
+
+end Open
+
+/-! ### Round 2: L1(5,6) is false; the refined split L2 -/
+
+/-- **Conjecture L2(5,6)**, the Pascal split refined once on its `(6,5,5)` part, so every leaf
+is Baek's theorem: a `(7,5,6)`-free set is a disjoint union of a `(5,5,4)`-free, a
+`(5,4,5)`-free and a `(6,4,6)`-free part (`7 + 7 + 11 = 25`).  L1(5,6) ∧ L1(5,5) imply it;
+it does not need L1(5,5) or the SAT result `P(6,5,5)`. -/
+def PascalSplit3 : Prop :=
+  ∀ n (χ : Colouring n) (V : Finset (Fin n)), FreeOn χ V 7 5 6 →
+    ∃ A₁ ⊆ V, ∃ A₂ ⊆ V \ A₁,
+      FreeOn χ A₁ 5 5 4 ∧ FreeOn χ A₂ 5 4 5 ∧ FreeOn χ ((V \ A₁) \ A₂) 6 4 6
+
+/-- **The second reduction**: L2(5,6) and Baek's theorem prove `P(7,5,6)` for 2-colourings. -/
+theorem absP_7_5_6_of_pascalSplit3 (hB : Literature.baekOn) (hL : PascalSplit3) :
+    AbsP 0 7 5 6 26 := by
+  have h45 := d1On_4 hB (b := 5) (Or.inl rfl)
+  have h46 := d1On_4 hB (b := 6) (Or.inr rfl)
+  have h54 : D1On 5 4 := d1On_flip h45 (by decide)
+  have hN : d1N 5 4 = 7 ∧ d1N 4 5 = 7 ∧ d1N 4 6 = 11 ∧ d1N 5 6 = 25 := by decide
+  refine absP_of_d1On (a := 5) (b := 6) ?_ (by decide)
+  intro n χ V hV
+  obtain ⟨A₁, hA₁, A₂, hA₂, h1, h2, h3⟩ := hL n χ V hV
+  have c1 := h54 n χ A₁ h1
+  have c2 := h45 n χ A₂ h2
+  have c3 := h46 n χ ((V \ A₁) \ A₂) h3
+  have e1 := Finset.card_sdiff_of_subset hA₁
+  have e2 := Finset.card_sdiff_of_subset hA₂
+  have e3 := Finset.card_le_card hA₁
+  have e4 := Finset.card_le_card hA₂
+  omega
+
+namespace Refuted
+
+/-- The first L1(5,6) counterexample, `data/l1-56-nosplit-1.json`: a `(7,5,6)`-free colouring
+on 25 vertices (`./es7 check`: no red 5-path, no blue 6-path, no weak 7-gon) with no split into
+a `(6,5,5)`-free and a `(6,4,6)`-free part.  No-split is decided twice: by the CEGAR of
+`pascal_split.split`, and by `analysis/l1_nosplit_check.py`, which enumerates every forbidden
+structure by brute force and asks one SAT question to two solvers (both UNSAT).  The other 31
+(`data/l1-56-nosplit-2..17.json` and the round-2 log) behave the same.  Confidence ~97%. -/
+theorem l1Witness25 : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
+    ∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6) := by
+  sorry
+
+/-- **L1(5,6) is false.** -/
+theorem not_pascalSplit_5_6 : ¬ PascalSplit 5 6 := by
+  intro h
+  obtain ⟨χ, hf, hn⟩ := l1Witness25
+  obtain ⟨A, hA, h1, h2⟩ := h 25 χ Finset.univ hf
+  exact hn A hA ⟨h1, h2⟩
+
+/-- None of the 17 stored L1(5,6) counterexamples extends to a `(7,5,6)`-free colouring on 26
+vertices keeping its triples: every placement of the new vertices is UNSAT
+(`analysis/extend_witness.py`, 26 / 325 / 2600 placements for `m = 25 / 24 / 23`, with a
+known-answer control that re-inserts a deleted vertex).  Stated for the first witness. -/
+theorem l1Witness25_noExtension : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
+    (∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6)) ∧
+    ∀ (p : Fin 26) (χ' : Colouring 26), (∀ i j k : Fin 25, χ' (p.succAbove i) (p.succAbove j)
+      (p.succAbove k) = χ i j k) → ¬ FreeOn χ' Finset.univ 7 5 6 := by
+  sorry
+
+end Refuted
+
+namespace Open
+
+/-- **L2(5,6)**.  Evidence: on all 32 L1(5,6) counterexamples (`m = 23..25`) the refined
+partition exists (`l1_nosplit_check.py --parts "5,4;4,5;4,6"`, explicit structures, two
+solvers), and so does the other refinement `(6,5,5) + (5,4,5) + (5,3,6)`
+(`--parts "5,5;4,5;3,6"`, 14 + 7 + 4).  On every other sample L1(5,6) splits, and L2 then
+follows wherever L1(5,5) splits the `(6,5,5)` part (never seen to fail).  Confidence ~50%: the
+coarser L1 also looked clean on its first 60 samples. -/
+def pascalSplit3_5_6 : Prop := PascalSplit3
 
 end Open
 
@@ -327,6 +401,225 @@ theorem witness25_red4Ends : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 
 
 end Refuted
 
+/-! ### Round 2 (2026-10-06): the strong-gon sibling on the `a = 4` column
+
+A *strong* gon is a weak gon whose red and blue paths meet only at their two ends.  For point
+sets the two notions agree; for 2-colourings strong-gon-freeness is the weaker hypothesis.
+Measured (`analysis/strong_sibling.py`, `data/strong-sibling-2026-10-06.jsonl`): the strong
+rungs `(5,4,5)`, `(6,4,6)`, `(6,5,5)` hold for 2-colourings at their weak thresholds `8, 12, 15`,
+but the strong `(7,4,7)` FAILS at 17 (Baek's weak threshold): `data/strong-P747-n17.json`.
+So the strong Pascal split `PascalSplitStrong 4 7` is false by counting
+(`Refuted.not_pascalSplitStrong_4_7`), while on 20 sampled 16-vertex strong-free colourings it
+holds.  Consequence: any proof of L1 on the `a = 4` column must use weakness (a cap and a cup
+that may share interior vertices), and must use it at the global scale, since the strong
+version fails only where the count does. -/
+
+/-- Inside `V`: no red `a`-path, no blue `b`-path, no **strong** `k`-gon (the two paths share no
+vertex besides their ends). -/
+def StrongFreeOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (k a b : ℕ) : Prop :=
+  (¬ ∃ l, l.length = a ∧ IsPath χ false l ∧ Within V l) ∧
+  (¬ ∃ l, l.length = b ∧ IsPath χ true l ∧ Within V l) ∧
+  (¬ ∃ l₁ l₂ : List (Fin n), IsPath χ false l₁ ∧ IsPath χ true l₂ ∧ 2 ≤ l₁.length ∧
+      2 ≤ l₂.length ∧ l₁.length + l₂.length = k + 2 ∧ l₁.head? = l₂.head? ∧
+      l₁.getLast? = l₂.getLast? ∧
+      (∀ x ∈ l₁, x ∈ l₂ → l₁.head? = some x ∨ l₁.getLast? = some x) ∧
+      Within V l₁ ∧ Within V l₂)
+
+/-- Weak-gon-freeness implies strong-gon-freeness. -/
+theorem FreeOn.strong {n k a b : ℕ} {χ : Colouring n} {V : Finset (Fin n)}
+    (h : FreeOn χ V k a b) : StrongFreeOn χ V k a b := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨h1, h2, ?_⟩
+  rintro ⟨l₁, l₂, p1, p2, q1, q2, q3, q4, q5, -, w1, w2⟩
+  exact h3 ⟨l₁, l₂, p1, p2, q1, q2, q3, q4, q5, w1, w2⟩
+
+/-- First-diagonal ETV for strong gons, on vertex sets. -/
+def D1OnStrong (a b : ℕ) : Prop :=
+  ∀ n (χ : Colouring n) (V : Finset (Fin n)), StrongFreeOn χ V (a + b - 4) a b →
+    V.card ≤ d1N a b
+
+/-- The strong Pascal split (L1 with strong gons throughout). -/
+def PascalSplitStrong (a b : ℕ) : Prop :=
+  ∀ n (χ : Colouring n) (V : Finset (Fin n)), StrongFreeOn χ V (a + b - 4) a b →
+    ∃ A ⊆ V, StrongFreeOn χ A (a + b - 5) a (b - 1) ∧
+      StrongFreeOn χ (V \ A) (a + b - 5) (a - 1) b
+
+/-- The Pascal step for strong gons (same counting as `d1On_of_pascalSplit`). -/
+theorem d1OnStrong_of_pascalSplitStrong {a b : ℕ} (ha : 4 ≤ a) (hb : 4 ≤ b)
+    (hL : PascalSplitStrong a b) (h1 : D1OnStrong a (b - 1)) (h2 : D1OnStrong (a - 1) b)
+    (hN : d1N a (b - 1) + d1N (a - 1) b = d1N a b) : D1OnStrong a b := by
+  intro n χ V hV
+  obtain ⟨A, hAV, hA, hB⟩ := hL n χ V hV
+  have e1 : a + (b - 1) - 4 = a + b - 5 := by omega
+  have e2 : a - 1 + b - 4 = a + b - 5 := by omega
+  have c1 := h1 n χ A (by rw [e1]; exact hA)
+  have c2 := h2 n χ (V \ A) (by rw [e2]; exact hB)
+  have c3 := Finset.card_sdiff_of_subset hAV
+  have c4 := Finset.card_le_card hAV
+  omega
+
+/-- `N(7,4,7) = 16 = N(6,4,6) + N(6,3,7) = 11 + 5`. -/
+theorem d1N_4_7 : d1N 4 7 = 16 ∧ d1N 4 6 = 11 ∧ d1N 3 7 = 5 := by decide
+
+namespace Computed
+
+/-- **Strong `(6,4,6)` for 2-colourings**: no 4-cap, 6-cup or strong `(3,5)`-gon on 12 vertices.
+CEGAR UNSAT (`analysis/strong_sibling.py rung 6 --m 12`: cups-caps CNF, strong gons excluded
+lazily, 578 rounds; the generic `general` mode agrees, 586 rounds), with the known-answer
+control SAT at 11.  Computed, not proved here; confidence ~97% (one solver, a Python gon
+checker re-implemented in the tests). -/
+theorem d1OnStrong_4_6 : D1OnStrong 4 6 := by
+  sorry
+
+/-- Cups-caps at `(3,7)` for strong gons: no red triple and no blue 6-path (a strong `(2,6)`-gon
+is a blue 6-path) leave at most 5 vertices.  By hand: six vertices would form a blue 6-path,
+every triple being blue.  Confidence 99%; proof deferred (list bookkeeping). -/
+theorem d1OnStrong_3_7 : D1OnStrong 3 7 := by
+  sorry
+
+end Computed
+
+namespace Refuted
+
+/-- The strong sibling witness `data/strong-P747-n17.json`: 17 vertices, no red 4-path, no blue
+7-path, no strong `(3,6)`-gon (it has weak ones, as Baek's theorem forces; `./es7 check`
+reports the weak 7-gon).  `tests/test_human_p756.py` re-checks it by brute force over vertex
+subsets, independently of the CEGAR's checker.  Confidence ~97%. -/
+theorem strongWitness17 : ∃ χ : Colouring 17, StrongFreeOn χ Finset.univ 7 4 7 := by
+  sorry
+
+/-- **The strong `(7,4,7)` fails for 2-colourings at Baek's threshold.** -/
+theorem not_d1OnStrong_4_7 : ¬ D1OnStrong 4 7 := by
+  intro h
+  obtain ⟨χ, hχ⟩ := strongWitness17
+  have := h 17 χ Finset.univ (by simpa using hχ)
+  simp only [Finset.card_univ, Fintype.card_fin] at this
+  have := d1N_4_7.1
+  omega
+
+/-- **The strong Pascal split fails at `(4,7)`**: with the strong `(6,4,6)` and `(6,3,7)` bounds,
+it would bound strong-free sets by `11 + 5 = 16 < 17`. -/
+theorem not_pascalSplitStrong_4_7 : ¬ PascalSplitStrong 4 7 := fun hL =>
+  not_d1OnStrong_4_7 (d1OnStrong_of_pascalSplitStrong (by norm_num) (by norm_num) hL
+    Computed.d1OnStrong_4_6 Computed.d1OnStrong_3_7 (by decide))
+
+end Refuted
+
+/-! ### Round 2: definable split rules (`analysis/split_rules.py`)
+
+A *rule* chooses `B` from the colouring.  The table in `docs/HUMAN-P756.md` §6 lists
+twenty-four rules and their first failures (`data/split-rules-2026-10-06.jsonl`, failing colourings stored).
+Here: the four cups-caps junction splits, defined in Lean, refuted together by one witness; and
+the Pascal-strip rule as an open node with its refutation at `b = 7`. -/
+
+/-- `x` ends a `c`-path on `len` vertices. -/
+def PathEndsAt {n : ℕ} (χ : Colouring n) (c : Bool) (len : ℕ) (x : Fin n) : Prop :=
+  ∃ l, l.length = len ∧ IsPath χ c l ∧ l.getLast? = some x
+
+/-- `x` starts a `c`-path on `len` vertices. -/
+def PathStartsAt {n : ℕ} (χ : Colouring n) (c : Bool) (len : ℕ) (x : Fin n) : Prop :=
+  ∃ l, l.length = len ∧ IsPath χ c l ∧ l.head? = some x
+
+/-- `B` is a valid L1 split of all vertices: `univ \ B` free for `(k-1, a, b-1)`, `B` free for
+`(k-1, a-1, b)`. -/
+def SplitValid {n : ℕ} (χ : Colouring n) (a b : ℕ) (B : Finset (Fin n)) : Prop :=
+  FreeOn χ (Finset.univ \ B) (a + b - 5) a (b - 1) ∧ FreeOn χ B (a + b - 5) (a - 1) b
+
+open Classical in
+/-- The four cups-caps junction splits: `B` = right (left) ends of blue `(b-1)`-paths, or
+`A` = right (left) ends of red `(a-1)`-paths.  Each satisfies every path condition of L1 by the
+junction argument; only the gon conditions can fail. -/
+noncomputable def junctionSplits {n : ℕ} (χ : Colouring n) (a b : ℕ) : List (Finset (Fin n)) :=
+  [Finset.univ.filter (PathEndsAt χ true (b - 1)), Finset.univ.filter (PathStartsAt χ true (b - 1)),
+    Finset.univ.filter (fun x => ¬ PathEndsAt χ false (a - 1) x),
+    Finset.univ.filter (fun x => ¬ PathStartsAt χ false (a - 1) x)]
+
+namespace Refuted
+
+/-- The first colouring on which none of the four junction splits is valid
+(`analysis/split_rules.py rules 4 5 --m 7 --all`, rule `any4canonical`, colouring #71 of the
+enumeration; stored in `data/split-rules-2026-10-06.jsonl`).  It does split otherwise
+(L1(4,5) is exhaustively verified at `m = 7`).  Confidence ~97% (by the witness). -/
+theorem junctionSplits_fail_4_5 : ∃ χ : Colouring 7, FreeOn χ Finset.univ 5 4 5 ∧
+    ∀ B ∈ junctionSplits χ 4 5, ¬ SplitValid χ 4 5 B := by
+  sorry
+
+end Refuted
+
+/-! **The Pascal-strip rule.**  Baek's `α`-statistic maps an `a`-cap-free set injectively into
+`T_{a,b}`, i.e. into the `(a-2)`-subsets `{α_i + i - 1}` of `[a+b-4]`, and
+`|T_{a,b}| = |T_{a-1,b}| + |T_{a,b-1}|` is Pascal: subsets containing `k`, or not.  The rule
+takes `B` = the points whose subset contains `k` (for `a = 4` the hook `{α = k} ∪ {β = k-1}`, a
+cup set by Baek's Cor. 4.3) for some `k`, slope labelling (cap-start or cap-end) and side (`S` or
+its mirror). -/
+
+/-- The mirror colouring (reverse the vertex order, keep colours). -/
+def mirrorC {n : ℕ} (χ : Colouring n) : Colouring n := fun i j k => χ k.rev j.rev i.rev
+
+open Classical in
+/-- Cap-start slope label: (longest red path starting with `x, y`) `- 1` ([Baek] Thm 3.2). -/
+noncomputable def capStartLabel {n : ℕ} (χ : Colouring n) (x y : Fin n) : ℕ :=
+  Nat.findGreatest (fun L => ∃ l, l.length = L ∧ IsPath χ false l ∧ l.take 2 = [x, y]) n - 1
+
+open Classical in
+/-- Cap-end slope label: `a - 1 - ((longest red path ending with x, y) - 1)`. -/
+noncomputable def capEndLabel {n : ℕ} (a : ℕ) (χ : Colouring n) (x y : Fin n) : ℕ :=
+  a - Nat.findGreatest
+    (fun L => ∃ l, l.length = L ∧ IsPath χ false l ∧ l.drop (l.length - 2) = [x, y]) n
+
+open Classical in
+/-- `α_i(p)`: the longest blue path ending at `p` whose last edge has label `≤ i` (1 if none). -/
+noncomputable def alphaStat {n : ℕ} (lab : Fin n → Fin n → ℕ) (χ : Colouring n) (i : ℕ)
+    (p : Fin n) : ℕ :=
+  max 1 (Nat.findGreatest (fun L => ∃ l x, l.length = L ∧ IsPath χ true l ∧
+    l.drop (l.length - 2) = [x, p] ∧ lab x p ≤ i) n)
+
+open Classical in
+/-- The Pascal strip `H_k`: points whose subset `{α_i + i - 1}` contains `k`. -/
+noncomputable def stripOf {n : ℕ} (a : ℕ) (lab : Fin n → Fin n → ℕ) (χ : Colouring n) (k : ℕ) :
+    Finset (Fin n) :=
+  Finset.univ.filter fun p => ∃ i ∈ Finset.Icc 1 (a - 2), alphaStat lab χ i p + i - 1 = k
+
+open Classical in
+/-- All strip candidates: `k ∈ [1, a+b-4]`, both labellings, `S` and its mirror (pulled back). -/
+noncomputable def stripCandidates {n : ℕ} (a b : ℕ) (χ : Colouring n) : Finset (Finset (Fin n)) :=
+  (Finset.Icc 1 (a + b - 4)).biUnion fun k =>
+    {stripOf a (capStartLabel χ) χ k, stripOf a (capEndLabel a χ) χ k,
+      (stripOf a (capStartLabel (mirrorC χ)) (mirrorC χ) k).image Fin.rev,
+      (stripOf a (capEndLabel a (mirrorC χ)) (mirrorC χ) k).image Fin.rev}
+
+namespace Open
+
+/-- **Strip rule at `(4,5)`**: valid on every colouring with no 4-cap, 5-cup or weak 5-gon.
+Checked on all of them (`m = 5, 6, 7`: 65, 484, 2052 colourings; none exist at 8 by Baek).
+Computed, confidence ~95%. -/
+def strip_4_5 : Prop := ∀ n (χ : Colouring n), FreeOn χ Finset.univ 5 4 5 →
+  ∃ B ∈ stripCandidates 4 5 χ, SplitValid χ 4 5 B
+
+/-- **Strip rule at `(4,6)`**: sampled, 1189 colourings at `m = 8..11` (incl. 89 Baek–Balko
+subsets), all valid.  Confidence ~70% (the rule fails one rung up). -/
+def strip_4_6 : Prop := ∀ n (χ : Colouring n), FreeOn χ Finset.univ 6 4 6 →
+  ∃ B ∈ stripCandidates 4 6 χ, SplitValid χ 4 6 B
+
+end Open
+
+namespace Refuted
+
+/-- **The strip rule fails at `(4,7)`** on a 16-vertex colouring that nevertheless splits
+(`split_rules.py rules 4 7 --m 16 --samples 200 --seed 14`, rule `strip4`, 6 failures; first
+stored in `data/split-rules-2026-10-06.jsonl`).  Confidence ~95% (by the witness). -/
+theorem strip_fails_4_7 : ∃ χ : Colouring 16, FreeOn χ Finset.univ 7 4 7 ∧
+    (∃ B, SplitValid χ 4 7 B) ∧ ∀ B ∈ stripCandidates 4 7 χ, ¬ SplitValid χ 4 7 B := by
+  sorry
+
+/-- **The strip rule fails at `(5,5)`** (8 of 100 sampled colourings at `m = 14`, seed 1,
+rule `strip4`; all of them split). -/
+theorem strip_fails_5_5 : ∃ χ : Colouring 14, FreeOn χ Finset.univ 6 5 5 ∧
+    (∃ B, SplitValid χ 5 5 B) ∧ ∀ B ∈ stripCandidates 5 5 χ, ¬ SplitValid χ 5 5 B := by
+  sorry
+
+end Refuted
+
 /-! ### Maze rows for this route
 
 Kept here rather than in `Maze.lean` (which another session is editing); same `#maze_audit`
@@ -337,24 +630,46 @@ namespace Maze
 
 open LeanLedger
 
-/-- Rows: name and whether the verdict is `wall` (none here: two `refuted`, one `closed`). -/
+/-- Rows: name and whether the verdict is `wall` (none here: `refuted` or `closed`). -/
 def rows : List RowInfo := [
   ⟨"Baek's a = 4 skeleton (joins, separation, interweaved laced cups) at a = 5", false⟩,
   ⟨"Pascal split of P(7,5,6) by 4-cap endpoints", false⟩,
-  ⟨"count-based simulated annealing hunt for abstract P(7,5,6)", false⟩]
+  ⟨"count-based simulated annealing hunt for abstract P(7,5,6)", false⟩,
+  ⟨"split mechanisms blind to weak vs strong gons on the a = 4 column", false⟩,
+  ⟨"cups-caps junction splits (ends/starts of long cups or caps)", false⟩,
+  ⟨"Pascal-strip split rule (alpha-statistic hooks, both labellings, mirror)", false⟩,
+  ⟨"the two-part Pascal split L1(5,6)", false⟩]
 
 /-- refuted: gon-free colourings at `a = 5` have joins of `(b-1)`-cups, cup starts right of cup
 ends, and 7 mutually interweaved laced 5-cups.  refuted: right ends of red 4-paths number 16 >
-`N(6,5,5)`.  closed (engineering): the annealer failed its 25-vertex control. -/
+`N(6,5,5)`.  closed (engineering): the annealer failed its 25-vertex control.
+Round 2: refuted: the strong-gon Pascal split fails at `(4,7)` by counting (a proof of L1 must
+use weakness, globally); refuted: none of the four junction splits is valid on a 7-vertex
+`(5,4,5)`-free colouring; refuted: the Pascal-strip rule, exact on all `(4,5)` colourings and
+on every `(4,6)` sample, fails at `(4,7)` and `(5,5)` (the other rules of the table in
+`docs/HUMAN-P756.md` §6 have stored first failures in `data/split-rules-2026-10-06.jsonl`);
+refuted: L1(5,6) itself, by 32 unsplittable colourings on 23-25 vertices, none of which
+extends to 26 (so `P(7,5,6)` survives them); the route reopens as L2 (`PascalSplit3`). -/
 def links : List Link := [
   ⟨"Baek's a = 4 skeleton (joins, separation, interweaved laced cups) at a = 5",
     [``Refuted.not_baekJoin5_5, ``Refuted.not_baekJoin5_6, ``Refuted.not_baekSeparation5_5,
       ``Refuted.not_baekSeparation5_6, ``Refuted.not_interweavedLacedForcesGon],
-    [``Open.pascalSplit_5_6]⟩,
+    [``Open.pascalSplit3_5_6]⟩,
   ⟨"Pascal split of P(7,5,6) by 4-cap endpoints", [``Refuted.witness25_red4Ends],
-    [``Open.pascalSplit_5_6]⟩,
+    [``Open.pascalSplit3_5_6]⟩,
   ⟨"count-based simulated annealing hunt for abstract P(7,5,6)",
-    [``Abstract.Open.absP_7_5_6_twoColouring], []⟩]
+    [``Abstract.Open.absP_7_5_6_twoColouring], []⟩,
+  ⟨"split mechanisms blind to weak vs strong gons on the a = 4 column",
+    [``Refuted.not_pascalSplitStrong_4_7, ``Refuted.not_d1OnStrong_4_7],
+    [``Open.pascalSplit_4]⟩,
+  ⟨"cups-caps junction splits (ends/starts of long cups or caps)",
+    [``Refuted.junctionSplits_fail_4_5], [``Open.pascalSplit3_5_6]⟩,
+  ⟨"Pascal-strip split rule (alpha-statistic hooks, both labellings, mirror)",
+    [``Refuted.strip_fails_4_7, ``Refuted.strip_fails_5_5, ``Open.strip_4_5, ``Open.strip_4_6],
+    [``Open.pascalSplit_4, ``Open.pascalSplit3_5_6]⟩,
+  ⟨"the two-part Pascal split L1(5,6)",
+    [``Refuted.not_pascalSplit_5_6, ``Refuted.l1Witness25_noExtension],
+    [``Open.pascalSplit3_5_6, ``absP_7_5_6_of_pascalSplit3]⟩]
 
 def legacy : List String := []
 

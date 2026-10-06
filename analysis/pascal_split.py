@@ -54,12 +54,15 @@ def colouring(k, a, b, m, seed, cube_size, timeout=60):
     return {t: c == "+" for t, c in zip(ts, r["witness"])}, r["witness"]
 
 
-def split(m, blue, a, b, max_rounds=200000, bpart=None):
+def split(m, blue, a, b, max_rounds=200000, bpart=None, force=()):
     """A + B as in L1(a,b), or None if none exists.  `bpart` = (k', a', b') overrides the rung
-    the B part must avoid (default (k-1, a-1, b)); used only by l1_verify's teeth test."""
+    the B part must avoid (default (k-1, a-1, b)); used only by l1_verify's teeth test.
+    `force`: signed literals v+1 (v in A) / -(v+1) (v in B) the split must satisfy."""
     k = a + b - 4
     kb, ab, bb = bpart or (k - 1, a - 1, b)
     s = Solver(name="cadical153")
+    for lit in force:
+        s.add_clause([lit])
     rounds = 0
     while rounds < max_rounds:
         if not s.solve():

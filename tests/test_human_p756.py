@@ -155,3 +155,162 @@ def test_l1_verify_trivial_positive():
     # would need the one triple to be red and blue at once.
     r = last_json([VERIFY, "4", "5", "--m", "3", "--cap", "60"])
     assert r["result"] == "VERIFIED"
+
+
+# ---------------------------------------------------------------- round 2 (docs §6-§7)
+
+RULES = os.path.join(HERE, "analysis", "split_rules.py")
+STRONG = os.path.join(HERE, "analysis", "strong_sibling.py")
+
+
+def test_strong_witness_17_by_brute_force():
+    # data/strong-P747-n17.json: no red 4-path, no blue 7-path, no STRONG (3,6)-gon, checked
+    # here over vertex subsets (independent of the CEGAR's path DP).  By Baek's theorem
+    # (17 = C(6,2) + 2) it must contain a WEAK (3,6)-gon: a cup through w with xwz red.
+    w, blue = load("strong-P747-n17.json")
+    n = w["n"]
+    assert n == 17
+    for p in itertools.combinations(range(n), 4):
+        assert not is_path(blue, False, p)
+    for p in itertools.combinations(range(n), 7):
+        assert not is_path(blue, True, p)
+    weak = False
+    for p in itertools.combinations(range(n), 6):
+        if not is_path(blue, True, p):
+            continue
+        x, z = p[0], p[-1]
+        for v in range(x + 1, z):
+            if not blue[x, v, z]:
+                assert v in p, ("strong (3,6)-gon", p, v)
+                weak = True
+    assert weak
+    r = last_json([ES7, "check", os.path.join(HERE, "data", "strong-P747-n17.json")])
+    assert not r["witness_ok"]          # es7 check sees the weak 7-gon
+
+
+def test_strong_rung_control_sat_below_threshold():
+    # Weak-free implies strong-free, and weak (6,4,6)-free colourings on 11 = C(5,2)+1 vertices
+    # exist (Baek's bound is tight), so the strong CNF must be SAT at 11, in both checkers.
+    for cmd in ([STRONG, "rung", "6", "--m", "11", "--cap", "60"],
+                [STRONG, "general", "6", "--ka", "6,4", "--m", "11", "--cap", "60"]):
+        assert last_json(cmd)["result"] == "SAT"
+
+
+def _hand_colouring_4():
+    # 4 vertices: 012 red, 013 red, 023 blue, 123 blue.  No 4-cap (123 blue), no 4-cup (012
+    # red), no weak (3,4)-gon (no 4-cup at all): free for (5,4,5).  It has the (3,3)-gon
+    # red 013 + blue 023.
+    w = {(0, 1, 2): "-", (0, 1, 3): "-", (0, 2, 3): "+", (1, 2, 3): "+"}
+    return {"n": 4, "witness": "".join(w[t] for t in sorted(w))}
+
+
+def test_rules_on_hand_colouring():
+    # R:ends takes B = ends of blue 4-paths = {} (there are none), leaving the (3,3)-gon in A:
+    # fails on A.  The strip rule: canonical labels s(01) = 2 (012 red), all others 1; so
+    # (alpha, beta) = 0:(1,1) 1:(1,2) 2:(2,2) 3:(3,3), subsets {alpha, beta+1} = {1,2} {1,3}
+    # {2,3} {3,4}; the strip k = 1 is B = {0,1}, leaving A = {2,3}: valid.  L1 itself: B = {1}.
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump(_hand_colouring_4(), fh)
+    try:
+        r = last_json([RULES, "rules", "4", "5", "--m", "4", "--witness", fh.name,
+                       "--rules", "R:ends,strip"])
+        assert r["rules"]["R:ends"]["fail"] == 1 and r["rules"]["R:ends"]["first_fail_part"] == "A"
+        assert r["rules"]["strip"]["pass"] == 1
+        r = last_json([RULES, "l1", "4", "5", "--m", "4", "--witness", fh.name])
+        assert r["split"] == 1
+    finally:
+        os.unlink(fh.name)
+
+
+def test_rules_all_colourings_on_three_vertices():
+    # m = 3: the 2 colourings of one triple are both free for (5,4,5); no blue 4-path exists, so
+    # R:ends picks B = {} and A = all has no (3,3)-gon (it would need the triple red and blue).
+    r = last_json([RULES, "rules", "4", "5", "--m", "3", "--all", "--rules", "R:ends"])
+    assert r["colourings"] == 2 and r["rules"]["R:ends"]["pass"] == 2
+
+
+def test_l1_verify_symmetry_keeps_teeth():
+    # Same hand argument as test_l1_verify_teeth_finds_counterexample: with lex-leader symmetry
+    # breaking the orbit representative of the bad colouring must survive.
+    r = last_json([VERIFY, "4", "5", "--m", "7", "--teeth", "--sym", "--cap", "60"])
+    assert r["result"] == "COUNTEREXAMPLE"
+    r = last_json([VERIFY, "5", "5", "--m", "3", "--sym", "--cap", "60"])
+    assert r["result"] == "VERIFIED"
+
+
+NOSPLIT = os.path.join(HERE, "analysis", "l1_nosplit_check.py")
+EXTEND = os.path.join(HERE, "analysis", "extend_witness.py")
+
+
+def free_brute(blue, V, a, b):
+    """First-diagonal rung (a+b-4, a, b) inside V, by brute force over subsets: no red a-path,
+    no blue b-path, no weak (a-1, b-1)-gon (red and blue paths with the same two ends)."""
+    V = sorted(V)
+    if any(is_path(blue, False, p) for p in itertools.combinations(V, a)):
+        return False
+    if any(is_path(blue, True, p) for p in itertools.combinations(V, b)):
+        return False
+    for x, z in itertools.combinations(V, 2):
+        mid = [v for v in V if x < v < z]
+        reds = [q for q in itertools.combinations(mid, a - 3)
+                if is_path(blue, False, (x, *q, z))]
+        if reds and any(is_path(blue, True, (x, *q, z))
+                        for q in itertools.combinations(mid, b - 3)):
+            return False
+    return True
+
+
+def test_l1_56_counterexample_is_free_and_unsplittable():
+    # data/l1-56-nosplit-1.json: (7,5,6)-free (brute force here and ./es7 check), and BOTH
+    # split instruments (CEGAR, explicit-structure SAT with two solvers) find no L1 split.
+    w, blue = load("l1-56-nosplit-1.json")
+    assert w["n"] == 25 and free_brute(blue, range(25), 5, 6)
+    path = os.path.join(HERE, "data", "l1-56-nosplit-1.json")
+    assert last_json([ES7, "check", path])["witness_ok"]
+    assert last_json([NOSPLIT, "5", "6", path])["result"] == "NOSPLIT"
+    assert last_json([SPLIT, "5", "6", "--witness", path])["result"] == "NOSPLIT"
+
+
+def test_split_instrument_positive_control():
+    # On w25 the explicit-structure check must find a split, re-verified here by brute force:
+    # A free of (6,5,5), the rest free of (6,4,6); sizes then 14 + 11 (Pascal, tight at 25).
+    r = last_json([NOSPLIT, "5", "6", os.path.join(HERE, "data", "human-p756-w25.json")])
+    assert r["result"] == "SPLIT"
+    _, blue = load("human-p756-w25.json")
+    A = set(r["A"])
+    assert free_brute(blue, A, 5, 5) and free_brute(blue, set(range(25)) - A, 4, 6)
+    assert len(A) == 14
+
+
+def test_refined_partition_on_counterexample():
+    # L2(5,6): the counterexample does split into (5,5,4)-, (5,4,5)- and (6,4,6)-free classes,
+    # each re-verified here by brute force; 7 + 7 + 11 = 25 forces the sizes.
+    path = os.path.join(HERE, "data", "l1-56-nosplit-1.json")
+    r = last_json([NOSPLIT, "5", "6", path, "--parts", "5,4;4,5;4,6"])
+    assert r["result"] == "PARTITION"
+    _, blue = load("l1-56-nosplit-1.json")
+    C = r["classes"]
+    assert sorted(v for c in C for v in c) == list(range(25))
+    assert free_brute(blue, C[0], 5, 4) and free_brute(blue, C[1], 4, 5)
+    assert free_brute(blue, C[2], 4, 6)
+    assert [len(c) for c in C] == [7, 7, 11]
+
+
+def test_extend_witness_control_and_counterexample():
+    # Control: w25 with vertex 0 deleted extends back to 25 (re-insert it).  The L1
+    # counterexample does not extend to 26 at any of the 26 positions (recorded result).
+    w, blue = load("human-p756-w25.json")
+    s = "".join("+" if blue[i + 1, j + 1, k + 1] else "-"
+                for i, j, k in itertools.combinations(range(24), 3))
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+        json.dump({"n": 24, "witness": s}, fh)
+    try:
+        assert last_json([EXTEND, "7", "5", "6", "25", fh.name, "--cap", "120"])["result"] == "SAT"
+    finally:
+        os.unlink(fh.name)
+        ext = fh.name.replace(".json", "-ext25.json")
+        if os.path.exists(ext):
+            os.unlink(ext)
+    r = last_json([EXTEND, "7", "5", "6", "26", os.path.join(HERE, "data", "l1-56-nosplit-1.json"),
+                   "--cap", "120"])
+    assert r["result"] == "UNSAT" and r["placements_tried"] == 26

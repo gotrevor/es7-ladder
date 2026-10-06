@@ -172,6 +172,40 @@ def exists(F, V, k, a, b):
     return v
 
 
+def lex_leq(F, xs, ys):
+    """Clauses: the literal sequence xs is lexicographically <= ys (False < True).
+    Chain encoding: e_i = 'xs, ys agree on the first i positions'."""
+    e = None                                   # e_0 = true
+    for x, y in zip(xs, ys):
+        # if equal so far then not (x and not y)
+        pre = [] if e is None else [-e]
+        F.cl.append(pre + [-x, y])
+        ne = F.new()                           # ne -> (e and x == y)
+        if e is not None:
+            F.cl.append([-ne, e])
+        F.cl.append([-ne, -x, y])
+        F.cl.append([-ne, x, -y])
+        # (e and x == y) -> ne
+        F.cl.append(pre + [x, y, ne])
+        F.cl.append(pre + [-x, -y, ne])
+        e = ne
+
+
+def symmetry(F, a, b):
+    """Lex-leader breaking of the symmetries of L1(a,b) on the colouring (sound: the statement
+    'chi has a split' is invariant under each).  Mirror (x -> m-1-x, colours kept) always;
+    when a == b also the colour flip and flip+mirror (the flip swaps the two rungs, so it maps
+    a split (A, B) of chi to the split (B, A) of the flipped colouring)."""
+    m = F.m
+    ts = sorted(F.O)
+    xs = [F.O[t] for t in ts]
+    mir = [F.O[tuple(sorted(m - 1 - v for v in t))] for t in ts]
+    lex_leq(F, xs, mir)
+    if a == b:
+        lex_leq(F, xs, [-v for v in xs])
+        lex_leq(F, xs, [-v for v in mir])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("a", type=int)
@@ -182,6 +216,8 @@ def main():
                     help="checker teeth: demand B avoid (k-1, a-2, b) instead, which is false "
                          "at m = N (B can then hold at most one vertex)")
     ap.add_argument("--out")
+    ap.add_argument("--sym", action="store_true", help="lex-leader symmetry breaking (mirror; "
+                    "plus colour flip when a == b)")
     args = ap.parse_args()
     if args.cap > 600:
         sys.exit("l1_verify: <= 600 s per call (shared machine)")
@@ -190,6 +226,8 @@ def main():
     t0 = time.time()
     F = CNF(m)
     forbid(F, k, a, b)
+    if args.sym:
+        symmetry(F, a, b)
     s = Solver(name="cadical153", bootstrap_with=F.cl)
     F.cl = []
     rounds = 0
@@ -217,7 +255,7 @@ def main():
             s.add_clause(c)
         F.cl = []
         s.add_clause(lits)                          # the next colouring must defeat this split
-    rec = {"L1": [a, b], "m": m, "teeth": args.teeth, "result": result, "rounds": rounds,
+    rec = {"L1": [a, b], "m": m, "teeth": args.teeth, "sym": args.sym, "result": result, "rounds": rounds,
            "time": round(time.time() - t0, 1), "cap": args.cap}
     if wit:
         rec["witness"] = wit
