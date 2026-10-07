@@ -2,7 +2,11 @@
 
 **Question.**  Does P(7,5,6) at 26 hold for *arbitrary* 2-colourings of triples (no signotope axiom, `AbsP 0 7 5 6 26`, Lean `Abstract.Open.absP_7_5_6_twoColouring`)?  If so, a purely combinatorial proof may exist.
 
-**Answer so far** (round 3, 2026-10-06; probability log in §9).
+**Round numbering.**  Round 1 is the initial hunt and reduction (§1-§5).  Rounds 2, 3 and 4 are campaign rounds 1, 2 and 3 under the standing mandate (pursue a hand proof until its probability falls below 1%).
+
+**Verdict** (round 4 = campaign round 3, 2026-10-06; probability log in §9; closing in §15).  **The Pascal-split family is closed as a route to a hand proof: estimate 0.5% (was 3%).**  On Baek's own column, where the theorem is known and the two-step split holds on every sample, no definable split rule works from b = 7 on, and Baek's proof is not a Pascal split (§14).
+
+**Answer so far** (rounds 1-3).
 - No counterexample to P(7,5,6) for 2-colourings: every hunt came back empty (§1), and the 17 least splittable colourings found in round 2 do not extend to 26 vertices at any placement (§8).
 - **L1(5,6) is false** (§8): 49 colourings on 23-25 vertices with no Pascal split, and vertex-minimal ones on 21-24 vertices (§11).
 - **L2(5,6) survives a targeted 2QBF** (§10): no L2 counterexample agrees with any known L1 failure on a random 20-70% of its triples (352 neighbourhoods certified clean), while the same instrument refuted the other one-step refinement, 14 + 7 + 4.
@@ -10,7 +14,7 @@
 - No split rule: 24 rules for L1 (§6), and the level and strip-of-strip rules for L2 (§13), all fail somewhere.  A proof must use weak gons globally (§7).
 - **The Pascal family is a lattice, not a single statement** (§10): refining a leaf weakens the statement, so L2 is not the weakest Pascal-type statement with hand-provable leaves, and the bottom of the lattice is about as strong as P(7,5,6) itself.
 
-Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (26).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py` (now with `--sym`), and from round 2 `analysis/split_rules.py`, `analysis/strong_sibling.py`, `analysis/l1_nosplit_check.py`, `analysis/extend_witness.py`, and from round 3 `analysis/l2_cegar.py`, `analysis/l1_obstruction.py`, `analysis/l2_rules.py`, `analysis/alpha_holes.py`.
+Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (26), `tests/test_baek_column.py` (8).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py` (now with `--sym`), and from round 2 `analysis/split_rules.py`, `analysis/strong_sibling.py`, `analysis/l1_nosplit_check.py`, `analysis/extend_witness.py`, and from round 3 `analysis/l2_cegar.py`, `analysis/l1_obstruction.py`, `analysis/l2_rules.py`, `analysis/alpha_holes.py`, and from round 4 `analysis/baek_column.py`.
 
 ## 1. Counterexample hunts (≤ 2 cores, ~45 min of solver time)
 
@@ -210,8 +214,13 @@ Lean: `Refuted.l1Witness25`, `Refuted.not_pascalSplit_5_6`.
 | 2026-10-06 r3 | L1(5,5) true | 80% (0) | no new evidence |
 | 2026-10-06 r3 | **hand proof via a Pascal-type split within reach** | **3%** (−1) | ≈ P(L2) × P(a rule exists and is findable here) ≈ 0.7 × 0.04.  Up: L2 is likelier true.  Down: the L1 obstruction is global and template-free (§11), both L2 rules fail, and the strip family needs more repairs as the split is refined (§13); the hole route died in two forms (§12) |
 | 2026-10-06 r3 | P(7,5,6) holds for 2-colourings | 67% (0) | L2 on m ≤ 25 is silent about m = 26, where L2 is equivalent to the theorem |
+| 2026-10-06 r4 | two-step split T(b) on Baek's column true | 90% (new) | held on all 18,339 samples at b = 6-9 (§14); implied by L1(4,b) ∧ L1(4,b−1) |
+| 2026-10-06 r4 | a definable rule for T(b) exists | 3% (new) | four families and their union fail from b = 7 at rates rising with b; at b = 6 they pass only by searching ~100 members, the best single member 57% (§14) |
+| 2026-10-06 r4 | **hand proof via a Pascal-type split within reach** | **0.5%** (−2.5) | the decisive test failed: no rule where the theorem is known, and the known proof is not of Pascal type.  ≈ P(L2) × P(a rule exists and is findable) ≈ 0.7 × 0.007.  **Below 1%: route closed (§15)** |
+| 2026-10-06 r4 | hand proof by any route in view | 0.7% | the Pascal family (0.5%) plus a Baek-type invariant route, whose a = 4 invariant already fails at a = 5 (§3) and has no replacement candidate (§15) |
+| 2026-10-06 r4 | P(7,5,6) holds for 2-colourings | 67% (0) | nothing this round bears on m = 26 |
 
-Round 2's recommended step, the targeted 2QBF on L2, was carried out in round 3 (§10).
+Round 2's recommended step, the targeted 2QBF on L2, was carried out in round 3 (§10).  Round 3's recommended step, below, was carried out in round 4 (§14), and it closed the route.
 
 **Next step (round 4).**  Look for a rule where the answer is known: the two-step split on Baek's column, (4,b) → (4,b−2) + (3,b−1) + (3,b), i.e. a Baek part and two cup sets.  It is exhaustively checkable at b = 5, 6 and samplable at 7, 8, and the strong sibling (§7) tests any candidate at (4,7).  Candidates: strips of strips, Δ-type cups (Baek's own deletion set is exactly a (3,b) part).  If no definable rule is exact on the a = 4 two-step split through b = 7, a rule at (5,6) is not credible: close at < 1% with the Maze row for the whole route.
 
@@ -267,3 +276,64 @@ So refinement helps the strip rule (L1 strip at (5,6): 14 of 20 exact; strip of 
 
 **Round 3 verdict.**  L2 survives the targeted attack and is probably true (70%).  But the reason a split exists looks global and accidental rather than structural, and no rule is in sight.  Hand proof via a Pascal-type split: **3%**.  Not yet below 1%: the a = 4 two-step test (§9, next step) is the cheap decisive experiment, because a rule that cannot be found where the theorem is known will not be found at (5,6).
 
+
+---
+
+# Round 4 = campaign round 3 (2026-10-06)
+
+Solver wall ≈ 10 min on ≤ 2 cores (in-process SAT sampling and CEGAR partitions, each run ≤ 10 min).  Data: `data/baek-column-2026-10-06.jsonl`; witnesses `data/baek-column-T7-anyfail-s31.json`, `data/baek-column-T8-anyfail-s{81,91}.json`, `data/baek-column-T9-anyfail-s101.json` (each with a valid partition where computed).  Tool: `analysis/baek_column.py`.
+
+## 14. The decisive test: a split rule on Baek's column
+
+**The statement.**  Refine the a = 4 Pascal split once more on its A side:
+
+    T(b):  a (b,4,b)-free set = A1 + A2 + B,  A1 (b−2,4,b−2)-free,  A2 (b−2,3,b−1)-free,  B (b−1,3,b)-free.
+
+By hand from the ETV sum: N(b,4,b) = C(b−1,2) + 1 = [C(b−3,2) + 1] + (b−3) + (b−2).  A2 and B are cup sets (all triples blue) of at most b−3 and b−2 points; A1 is Baek's rung two below.  At b = 5 the leaves are "any two points", "any two points" and "a blue triple", so T(5) is trivial and the first real case is b = 6 (4 + 3 + 4).  Lean: `PascalSplitTwo4`, `d1N_twoStep`, `pascalSplitTwo4_of_pascalSplit` (L1 on two rungs implies it) and `d1On_of_pascalSplitTwo4` (it gives Baek's bound by counting), all proved.
+
+**Exhaustive at b = 6 is out of reach by enumeration.**  The (6,4,6)-free colourings number over 182,000 at m = 7 and over 116,000 at m = 11 after two minutes of enumeration each.  So b = 6 is sampled, like b = 7, 8, 9.
+
+**Rule families** (each a definable family; a family passes on a colouring if some member gives a valid partition):
+- *fixed2*: one α-statistic of S (cap-start or cap-end labels, S or its mirror), σ(p) = {α(p), β(p)+1}; B = {k₁ ∈ σ}, A2 = {k₂ ∈ σ} − B, all k₁ ≠ k₂ (168 members).
+- *strip2*: B a Pascal strip of S, then A2 a strip of the rest's own statistic (any view, any k at each step).
+- *delta2*: Baek's Δ (the leftmost point of each β-row 1..b−2) of S, then Δ of the rest, either side at each step; *baek2* is the member with Baek's own mirror choice.
+- *ends2*: right or left ends of (b−1)-cups, then of (b−2)-cups in the rest.
+
+| b | m | samples | exists | fixed2 | strip2 | delta2 | baek2 | ends2 | **any** |
+|---|---|---|---|---|---|---|---|---|---|
+| 6 | 7, 8, 9, 10, 11 | 1000 each | all | all | all | 70-88% | 35-64% | 12-67% | **all** |
+| 7 | 13, 14, 15 | 2000 each | all | all | all | 38-52% | 17-29% | 7-16% | **all** |
+| 7 | 16 | 6100 | all | 6087 | 6099 | 3818 | 2302 | 344 | **6099** |
+| 7 | 16, Baek–Balko subsets | 89 | all | all | all | all | 82 | 8 | **all** |
+| 8 | 22 | 1000 | all | 986 | 994 | 431 | 220 | 24 | **994** |
+| 9 | 29 | 150 | all | 142 | 148 | 58 | 30 | 0 | **148** |
+
+- **Every family fails from b = 7 on, and so does their union**, at a rate that rises with b: 1 in 6100, 6 in 1000, 2 in 150.  The statement itself held on all 18,339 samples.  Lean: `Refuted.not_twoStepRuleFamilies_7`, from the 16-vertex witness `baekT7` (its (7,4,7)-freeness is proved by the verified checker, `baekT7_free`; the rule evaluation is "by the witness", `Refuted.baekT7_rulesFail`).
+- **At b = 6 the families pass only by search.**  No single member of fixed2 is valid on more than 57% of the m = 11 samples (best: cap-end labels, k₁ = 4, k₂ = 3), or 47% at b = 7, m = 16.  So even where a family is exact on samples, the "rule" is a search over about a hundred candidates, not a construction.
+- **Every failure is one vertex move from valid** (the b = 7 witness and both b = 8 witnesses; `--repair`).  Same pattern as the strip rule at L1 (§6) and L2 (§13): near-misses that need ad-hoc repair, never an exact rule.
+- **The strong sibling does not separate the families.**  Judged with strong gons, strip2 is valid on all 30 sampled strong-free 16-vertex colourings and on all 17 one-vertex deletions of the strong 17-vertex witness (fixed2: 30 and 15).  The families see weak and strong inputs alike below the count, so nothing in them uses weakness (§7).
+
+**Baek's proof, read as an algorithm.**  It does produce a partition: iterating his deletion set Δ peels S into cups of sizes b−2, b−3, …, 2 plus two points, the bottom of the Pascal lattice.  But it is not a Pascal split, and the audit (`--delta-audit`) shows why:
+
+| b | m | Δ a cup set | S − Δ has no (b−1)-cup | S − Δ has no (3,b−2)-gon | valid L1 split |
+|---|---|---|---|---|---|
+| 5 | 7 | 895 / 1000 | **1000** | 793 | 730 |
+| 6 | 11 | 788 | **1000** | 477 | 422 |
+| 7 | 16 | 660 | **1000** | 328 | 267 |
+
+The deletion certifies exactly the cup half of the A condition (Baek's (∗∗), recorded as `Literature.baekDeltaCupFree`; 100% on every gon-free sample).  The control has teeth: with no gon condition, at full occupancy (m = 15, b = 6), S − Δ keeps the top row, a 5-cup, on 300 of 300 samples, as Cor. 4.3 predicts.  The gon half fails on 21-67% of these samples, and Δ is not even a cup set on 10-34%.  On `baekT7` both sides of Δ leave a weak (3,5)-gon (`Refuted.baekT7_deltaKeepsGon`).
+
+This is by design.  Baek's induction hypothesis is not P(b−1,4,b−1) but his Theorem 5.10: a cups-only statement (no gon hypothesis) that a 4-cap, b-cup-free set of C(b−1,2) + 2 points contains two interweaved laced (b−1)-cups.  Gon-freeness enters exactly once, at the top, through Lemma 5.2 (two such cups force a weak gon).  So the known proof of Baek's column is not of Pascal type at all, and there is no rule in it to lift to a = 5.  Its invariant does not lift either: round 1 found a gon-free (7,5,6) colouring with seven mutually interweaved laced 5-cups (§3).
+
+**Decision rule (set in round 3):** no definable rule on Baek's column, so the Pascal family is closed as a proof strategy, and the a = 5 lift was not attempted.
+
+## 15. Closing: what a future hand proof would need
+
+**Closed: the Pascal-split family as a route to a hand proof of P(7,5,6) for 2-colourings** (Maze row "the Pascal-split family as the route to a human proof of P(7,5,6)", `HumanP756.lean`).  Its truth is cheap, since the bottom of the refinement lattice is about as strong as the theorem (§10).  What it could offer a human proof is a rule, and four rounds found none: not at L1 (24 rules, §6), not at L2 (§13), and not on Baek's column where the theorem is known (§14).  The failures look the same at every level: definable partitions that nearly work, plus one or two vertex moves on rare colourings, with no recurring template behind them (§11).  Estimate 0.5%.
+
+A future proof would need:
+1. **A positive structure X in the gon-agnostic world that forces a weak (4, b−1)-gon**, the role Baek's interweaved laced cups play through Lemma 5.2.  X must involve caps, since interweaved laced cups alone do not force the gon at a = 5 (§3).  It must also use weakness, with the cap and cup sharing interior vertices, because the strong (7,4,7) is false (§7).
+2. **An induction that finds X above the bound**, by a deletion that preserves it (the role of Δ and Theorem 5.10).  The deletion need not leave a gon-free set, and Baek's does not.
+3. **The global coupling of §11**: every structure type is essential and the obstructions to splitting use all vertices, so X has to tie together both path types and the single gon type across the whole set.  No partition rule tested in four rounds does this.
+
+Baek's own Conjecture 5 (k mutually interweaved laced cups at C(b−1,2) + k points) is the a = 4 version of item 2.  No candidate for X at a = 5 is in view, so the overall hand-proof estimate is 0.7% (§9), below the mandate's 1% threshold.  P(7,5,6) for 2-colourings itself stays at 67%, and the SAT result for point sets (Run 1) is unaffected.

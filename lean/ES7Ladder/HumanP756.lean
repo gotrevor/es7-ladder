@@ -1053,12 +1053,13 @@ definable split rule where the theorem is known, Baek's column `a = 4`, at the t
 * four definable rule families (`TwoStepRuleFamilies`: Baek's deletion set Δ iterated, the
   cup-end levels, two strips of one α-statistic, a strip of the rest's statistic) and their
   union fail from `b = 7` on (`Refuted.not_twoStepRuleFamilies_7`), at rates rising with `b`
-  (`1/6089`, `6/1000`, `2/150` at `b = 7, 8, 9`), every failure repaired by moving one vertex;
+  (`1/6100`, `6/1000`, `2/150` at `b = 7, 8, 9`), every failure repaired by moving one vertex;
 * at `b = 6` the union passed all 5000 samples, but no single member did better than 57% at
   `m = 11`: the families pass by search, not by a canonical choice;
 * Baek's own proof, read as an algorithm, peels Δ and leaves a set with no `(b-1)`-cup (his
-  (∗∗), `Literature.baekDeltaCupFree`; 100% of samples), but not a gon-free one (33-60% of
-  samples, `Refuted.baekT7_deltaKeepsGon`): his induction carries interweaved laced cups
+  (∗∗), `Literature.baekDeltaCupFree`; 100% of samples), but not a gon-free one (gon-free on
+  only 33-79% of samples, `Refuted.baekT7_deltaKeepsGon`): his induction carries interweaved
+  laced cups
   (Thm 5.10, no gon hypothesis), and gon-freeness enters once, at the top (Lemma 5.2).  It is
   not a Pascal split. -/
 
@@ -1206,7 +1207,7 @@ theorem baekT7_free : FreeOn baekT7 Finset.univ 7 4 7 :=
 namespace Open
 
 /-- **`T(b)` on Baek's column.**  Implied by L1(4,b) ∧ L1(4,b-1) (`pascalSplitTwo4_of_pascalSplit`).
-Held on every sample: 5000 at `b = 6` (`m = 7..11`), 6089 + 89 Baek–Balko subsets at `b = 7`,
+Held on every sample: 5000 at `b = 6` (`m = 7..11`), 12100 (`m = 13..16`) + 89 Baek–Balko subsets at `b = 7`,
 1000 at `b = 8`, 150 at `b = 9` (`analysis/baek_column.py`, the `exists` count).  At `b = 5` it
 is trivial (a blue triple plus two arbitrary pairs).  Confidence ~90% for all `b`. -/
 def pascalSplitTwo4 : Prop := ∀ b, 6 ≤ b → PascalSplitTwo4 b
@@ -1226,7 +1227,7 @@ namespace Refuted
 explicit structure enumeration with two solvers and re-verified by brute force in
 `tests/test_baek_column.py`), and no member of any of the four rule families is valid
 (`analysis/baek_column.py 7 --witness ...`; one vertex move repairs it).  It is the only such
-colouring in 6089 samples at `b = 7`.  By the witness; confidence ~95%. -/
+colouring in 6100 samples at `b = 7`.  By the witness; confidence ~95%. -/
 theorem baekT7_rulesFail : (∃ A₂ B, TwoStepValid baekT7 7 A₂ B) ∧
     ¬ ((∃ mir endLab, ∃ k₁ ∈ Finset.Icc 1 7, ∃ k₂ ∈ Finset.Icc 1 7, k₁ ≠ k₂ ∧
       TwoStepValid baekT7 7
@@ -1252,7 +1253,7 @@ theorem not_twoStepRuleFamilies_7 : ¬ TwoStepRuleFamilies 7 := fun h =>
 /-- **Baek's Δ keeps a gon.**  On `baekT7`, with Δ taken in `S` (`{0,1,3,5,7}`, not even a cup
 set) or in the mirror (`{9,11,13,14,15}`), the rest has no blue 6-path (as (∗∗) says) but does
 contain a weak `(3,5)`-gon (`{2,4,6,8,10,11}`, resp. `{0,1,3,5,10,12}`), so `S \ Δ` is not
-`(6,4,6)`-free.  Over samples the rest is gon-free on 33-60% (`--delta-audit`).  By the
+`(6,4,6)`-free.  Over samples the rest is gon-free on 33-79% (`--delta-audit`).  By the
 witness; confidence ~95%. -/
 theorem baekT7_deltaKeepsGon : ∀ s : Bool,
     (¬ ∃ l, l.length = 6 ∧ IsPath baekT7 true l ∧
