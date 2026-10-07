@@ -35,10 +35,13 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--out")
+    ap.add_argument("--examples", help="write one colouring per distinct hole pattern of the plain "
+                    "view (S, cap-start labels) to this JSONL")
     args = ap.parse_args()
     a, b, m = args.a, args.b, args.m
     slots = set(itertools.combinations(range(1, a + b - 3), a - 2))
     pats = Counter()
+    examples = {}
     noninj = 0
     tot = 0
     for blue in colourings(a, b, m, args.all, args.samples, args.seed):
@@ -53,6 +56,8 @@ def main():
                     continue
                 holes = tuple(sorted(slots - set(vals)))
                 pats[(side, lab, holes)] += 1
+                if not side and lab == "start" and holes not in examples:
+                    examples[holes] = "".join("+" if blue[t] else "-" for t in sorted(blue))
     by = Counter()
     for (side, lab, holes), c in pats.items():
         by[(side, lab)] += 1
@@ -60,6 +65,11 @@ def main():
            "distinct_hole_patterns": len(pats), "patterns_per_view": {f"{s}:{l}": c for (s, l), c in by.items()},
            "top": [[list(map(list, h)), c, f"{s}:{l}"] for (s, l, h), c in pats.most_common(6)]}
     print(json.dumps(rec))
+    if args.examples:
+        with open(args.examples, "w") as fh:
+            for h, w in examples.items():
+                fh.write(json.dumps({"n": m, "rung": [a + b - 4, a, b], "holes": [list(x) for x in h],
+                                     "witness": w}) + "\n")
     if args.out:
         with open(args.out, "a") as fh:
             fh.write(json.dumps(rec) + "\n")

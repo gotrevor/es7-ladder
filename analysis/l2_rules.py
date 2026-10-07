@@ -111,7 +111,9 @@ def main():
     m = args.m
     ts = list(itertools.combinations(range(m), 3))
     if args.seeds:
-        recs = [json.loads(x) for x in open(args.seeds) if x.strip()]
+        txt = open(args.seeds).read()
+        recs = [json.loads(txt)] if args.seeds.endswith(".json") else \
+            [json.loads(x) for x in txt.splitlines() if x.strip()]
         src = ({t: c == "+" for t, c in zip(ts, r["witness"])} for r in recs if r["n"] == m)
     else:
         src = colourings(5, 6, m, samples=args.samples, seed=args.seed)
