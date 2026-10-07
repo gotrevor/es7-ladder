@@ -292,3 +292,5 @@ Verdict: the ladder stalls after P(7,5,6) on one Mac unless the encoding/symmetr
 - Lean: `ES7Ladder/Abstract.lean` (statements, wiring, open nodes) and `ES7Ladder/Maze.lean` (closed routes, `#maze_audit`).
 
 **Standing mandate (Trevor, 2026-10-06): pursue a human proof of P(7,5,6) for 2-colourings (route: Pascal split L1, docs/HUMAN-P756.md) round by round until the probability of a hand proof falls below 1%.**  Each round updates the probability log in HUMAN-P756.md.
+
+**Campaign closed (2026-10-06, round 3):** hand-proof estimate 0.5% (Pascal family) / 0.7% (any named route), below the 1% bar.  Closing verdict and what a future proof needs: docs/HUMAN-P756.md §15.
