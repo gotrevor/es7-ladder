@@ -8,4 +8,9 @@ import ES7Compute.Witness33Data
 import ES7Compute.Witness33
 import ES7Compute.HumanW14Data
 import ES7Compute.HumanW25Data
+import ES7Compute.L1W25Data
+import ES7Compute.L2bW25Data
+import ES7Compute.L1W21Data
+import ES7Compute.Strip2W25Data
+import ES7Compute.BaekT7Data
 import ES7Compute.HumanWitnesses

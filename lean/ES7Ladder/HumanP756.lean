@@ -209,6 +209,42 @@ theorem absP_7_5_6_of_pascalSplit (hB : Literature.baekOn) (hL55 : PascalSplit 5
     (by decide)
   exact absP_of_d1On h56 (by decide)
 
+/-! ### Evaluating witnesses (round 3)
+
+`isPath_of_pathB` turns the Boolean path test `pathB` (`ES7Compute/HumanWitnesses.lean`) into
+`IsPath`, and `freeOn_univ_of_check` turns the verified checkers of `Checker.lean` into
+`FreeOn` on all vertices.  With the decoded colourings `humanW14`, `humanW25` this discharges
+the round-1 witness facts below by `native_decide` on precompiled code. -/
+
+theorem isPath_of_pathB {n : ℕ} {χ : Colouring n} {c : Bool} :
+    ∀ {l : List (Fin n)}, pathB χ c l = true → IsPath χ c l
+  | [], _ => ⟨List.Pairwise.nil, fun i h => by simp at h⟩
+  | [_], _ => ⟨List.pairwise_singleton _ _, fun i h => by simp at h⟩
+  | [x, y], h => by
+    refine ⟨?_, fun i h => by simp at h⟩
+    simp only [pathB, decide_eq_true_eq] at h
+    simpa using h
+  | x :: y :: z :: t, h => by
+    simp only [pathB, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+    obtain ⟨⟨hxy, hc⟩, hr⟩ := h
+    obtain ⟨hp, hi⟩ := isPath_of_pathB hr
+    refine ⟨List.pairwise_cons.2 ⟨fun a ha => ?_, hp⟩, fun i hi' => ?_⟩
+    · rcases List.mem_cons.1 ha with rfl | ha
+      · exact hxy
+      · exact lt_trans hxy (List.rel_of_pairwise_cons hp ha)
+    · cases i with
+      | zero => simpa using hc
+      | succ i =>
+        have := hi i (by simp at hi' ⊢; omega)
+        simpa using this
+
+/-- `FreeOn` on all vertices from the three verified checkers. -/
+theorem freeOn_univ_of_check {n k a b : ℕ} {χ : Colouring n} (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (h1 : Check.noPathCheck χ false a = true) (h2 : Check.noPathCheck χ true b = true)
+    (h3 : Check.noGonCheck χ k = true) : FreeOn χ Finset.univ k a b :=
+  freeOn_univ fun h => h.elim (Check.not_hasRed_of_check h1 ha)
+    (·.elim (Check.not_hasBlue_of_check h2 hb) (Check.not_hasWeakGon_of_check h3))
+
 /-! ### Open nodes -/
 
 namespace Open
@@ -272,6 +308,19 @@ theorem absP_7_5_6_of_pascalSplit3 (hB : Literature.baekOn) (hL : PascalSplit3) 
 
 namespace Refuted
 
+/-- `data/l1-56-nosplit-1.json` (decoded in `ES7Compute/HumanWitnesses.lean`) is `(7,5,6)`-free:
+the verified checkers, evaluated. -/
+theorem l1W25_free : FreeOn l1W25 Finset.univ 7 5 6 :=
+  freeOn_univ_of_check (by norm_num) (by norm_num) (by native_decide) (by native_decide)
+    (by native_decide)
+
+/-- No split of `l1W25`.  By the witness: the CEGAR of `pascal_split.split` and
+`analysis/l1_nosplit_check.py` (every forbidden structure enumerated, two SAT solvers, both
+UNSAT).  A universal over `2^25` subsets, not cheap to evaluate here.  Confidence ~97%. -/
+theorem l1W25_noSplit : ∀ A ⊆ (Finset.univ : Finset (Fin 25)),
+    ¬ (FreeOn l1W25 A 6 5 5 ∧ FreeOn l1W25 (Finset.univ \ A) 6 4 6) := by
+  sorry
+
 /-- The first L1(5,6) counterexample, `data/l1-56-nosplit-1.json`: a `(7,5,6)`-free colouring
 on 25 vertices (`./es7 check`: no red 5-path, no blue 6-path, no weak 7-gon) with no split into
 a `(6,5,5)`-free and a `(6,4,6)`-free part.  No-split is decided twice: by the CEGAR of
@@ -279,8 +328,8 @@ a `(6,5,5)`-free and a `(6,4,6)`-free part.  No-split is decided twice: by the C
 structure by brute force and asks one SAT question to two solvers (both UNSAT).  The other 48
 (`data/l1-56-nosplit-2..17.json` and the round-2 log) behave the same.  Confidence ~97%. -/
 theorem l1Witness25 : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
-    ∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6) := by
-  sorry
+    ∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6) :=
+  ⟨l1W25, l1W25_free, l1W25_noSplit⟩
 
 /-- **L1(5,6) is false.** -/
 theorem not_pascalSplit_5_6 : ¬ PascalSplit 5 6 := by
@@ -289,6 +338,13 @@ theorem not_pascalSplit_5_6 : ¬ PascalSplit 5 6 := by
   obtain ⟨A, hA, h1, h2⟩ := h 25 χ Finset.univ hf
   exact hn A hA ⟨h1, h2⟩
 
+/-- `l1W25` has no `(7,5,6)`-free one-vertex extension (`analysis/extend_witness.py`: all 26
+placements UNSAT).  By the witness; confidence ~95%. -/
+theorem l1W25_noExtension : ∀ (p : Fin 26) (χ' : Colouring 26), (∀ i j k : Fin 25,
+    χ' (p.succAbove i) (p.succAbove j) (p.succAbove k) = l1W25 i j k) →
+      ¬ FreeOn χ' Finset.univ 7 5 6 := by
+  sorry
+
 /-- None of the 17 stored L1(5,6) counterexamples extends to a `(7,5,6)`-free colouring on 26
 vertices keeping its triples: every placement of the new vertices is UNSAT
 (`analysis/extend_witness.py`, 26 / 325 / 2600 placements for `m = 25 / 24 / 23`, with a
@@ -296,8 +352,8 @@ known-answer control that re-inserts a deleted vertex).  Stated for the first wi
 theorem l1Witness25_noExtension : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
     (∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6)) ∧
     ∀ (p : Fin 26) (χ' : Colouring 26), (∀ i j k : Fin 25, χ' (p.succAbove i) (p.succAbove j)
-      (p.succAbove k) = χ i j k) → ¬ FreeOn χ' Finset.univ 7 5 6 := by
-  sorry
+      (p.succAbove k) = χ i j k) → ¬ FreeOn χ' Finset.univ 7 5 6 :=
+  ⟨l1W25, l1W25_free, l1W25_noSplit, l1W25_noExtension⟩
 
 end Refuted
 
@@ -320,42 +376,6 @@ L1(5,5) fails.  Confidence ~70%. -/
 def pascalSplit3_5_6 : Prop := PascalSplit3
 
 end Open
-
-/-! ### Evaluating witnesses (round 3)
-
-`isPath_of_pathB` turns the Boolean path test `pathB` (`ES7Compute/HumanWitnesses.lean`) into
-`IsPath`, and `freeOn_univ_of_check` turns the verified checkers of `Checker.lean` into
-`FreeOn` on all vertices.  With the decoded colourings `humanW14`, `humanW25` this discharges
-the round-1 witness facts below by `native_decide` on precompiled code. -/
-
-theorem isPath_of_pathB {n : ℕ} {χ : Colouring n} {c : Bool} :
-    ∀ {l : List (Fin n)}, pathB χ c l = true → IsPath χ c l
-  | [], _ => ⟨List.Pairwise.nil, fun i h => by simp at h⟩
-  | [_], _ => ⟨List.pairwise_singleton _ _, fun i h => by simp at h⟩
-  | [x, y], h => by
-    refine ⟨?_, fun i h => by simp at h⟩
-    simp only [pathB, decide_eq_true_eq] at h
-    simpa using h
-  | x :: y :: z :: t, h => by
-    simp only [pathB, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-    obtain ⟨⟨hxy, hc⟩, hr⟩ := h
-    obtain ⟨hp, hi⟩ := isPath_of_pathB hr
-    refine ⟨List.pairwise_cons.2 ⟨fun a ha => ?_, hp⟩, fun i hi' => ?_⟩
-    · rcases List.mem_cons.1 ha with rfl | ha
-      · exact hxy
-      · exact lt_trans hxy (List.rel_of_pairwise_cons hp ha)
-    · cases i with
-      | zero => simpa using hc
-      | succ i =>
-        have := hi i (by simp at hi' ⊢; omega)
-        simpa using this
-
-/-- `FreeOn` on all vertices from the three verified checkers. -/
-theorem freeOn_univ_of_check {n k a b : ℕ} {χ : Colouring n} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h1 : Check.noPathCheck χ false a = true) (h2 : Check.noPathCheck χ true b = true)
-    (h3 : Check.noGonCheck χ k = true) : FreeOn χ Finset.univ k a b :=
-  freeOn_univ fun h => h.elim (Check.not_hasRed_of_check h1 ha)
-    (·.elim (Check.not_hasBlue_of_check h2 hb) (Check.not_hasWeakGon_of_check h3))
 
 /-! ### What does not transfer from Baek's `a = 4` proof
 
@@ -859,6 +879,12 @@ noncomputable def stripCandidatesOn {n : ℕ} (a b : ℕ) (χ : Colouring n) (V 
 
 namespace Refuted
 
+/-- No `14 + 7 + 4` partition of `l2bW25` (explicit structures, two solvers).  By the witness. -/
+theorem l2bW25_noPartition : ∀ A₁ A₂ : Finset (Fin 25), A₂ ⊆ Finset.univ \ A₁ →
+    ¬ (FreeOn l2bW25 A₁ 6 5 5 ∧ FreeOn l2bW25 A₂ 5 4 5 ∧
+      FreeOn l2bW25 ((Finset.univ \ A₁) \ A₂) 5 3 6) := by
+  sorry
+
 /-- The counterexample to the B-side refinement, `data/l2b-56-nopartition-1.json`: `(7,5,6)`-free
 on 25 vertices with no `(6,5,5)` + `(5,4,5)` + `(5,3,6)` partition (explicit structures, two
 solvers, `l1_nosplit_check.py --parts "5,5;4,5;3,6"`), though it has an L2 partition (test).
@@ -866,8 +892,9 @@ Found by `analysis/l2_cegar.py` seeded near the L1 failures at 35% agreement.  C
 (by the witness). -/
 theorem l2bWitness25 : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
     ∀ A₁ A₂ : Finset (Fin 25), A₂ ⊆ Finset.univ \ A₁ →
-      ¬ (FreeOn χ A₁ 6 5 5 ∧ FreeOn χ A₂ 5 4 5 ∧ FreeOn χ ((Finset.univ \ A₁) \ A₂) 5 3 6) := by
-  sorry
+      ¬ (FreeOn χ A₁ 6 5 5 ∧ FreeOn χ A₂ 5 4 5 ∧ FreeOn χ ((Finset.univ \ A₁) \ A₂) 5 3 6) :=
+  ⟨l2bW25, freeOn_univ_of_check (by norm_num) (by norm_num) (by native_decide) (by native_decide)
+    (by native_decide), l2bW25_noPartition⟩
 
 /-- **The B-side refinement of the Pascal split is false.** -/
 theorem not_pascalSplit3B : ¬ PascalSplit3B := by
@@ -875,6 +902,17 @@ theorem not_pascalSplit3B : ¬ PascalSplit3B := by
   obtain ⟨χ, hf, hn⟩ := l2bWitness25
   obtain ⟨A₁, -, A₂, hA₂, h1, h2, h3⟩ := h 25 χ Finset.univ hf
   exact hn A₁ A₂ hA₂ ⟨h1, h2, h3⟩
+
+/-- No split of `l1W21` (CEGAR and explicit structures).  By the witness. -/
+theorem l1W21_noSplit : ∀ A ⊆ (Finset.univ : Finset (Fin 21)),
+    ¬ (FreeOn l1W21 A 6 5 5 ∧ FreeOn l1W21 (Finset.univ \ A) 6 4 6) := by
+  sorry
+
+/-- Every one-vertex deletion of `l1W21` splits (21 splits stored and re-verified by brute force
+in `tests/test_human_p756.py`).  By the witness. -/
+theorem l1W21_deletionsSplit : ∀ v : Fin 21, ∃ A ⊆ Finset.univ.erase v,
+    FreeOn l1W21 A 6 5 5 ∧ FreeOn l1W21 ((Finset.univ.erase v) \ A) 6 4 6 := by
+  sorry
 
 /-- A vertex-minimal L1(5,6) counterexample on **21** vertices, `data/l1-56-nosplit-m21.json`
 (an induced sub-colouring of failure #22 of `data/l1-56-nosplit-all.jsonl`): no split, and
@@ -884,8 +922,9 @@ minimal sets have 21-24 vertices and are pairwise non-isomorphic, even up to mir
 theorem l1Witness21 : ∃ χ : Colouring 21, FreeOn χ Finset.univ 7 5 6 ∧
     (∀ A ⊆ Finset.univ, ¬ (FreeOn χ A 6 5 5 ∧ FreeOn χ (Finset.univ \ A) 6 4 6)) ∧
     ∀ v : Fin 21, ∃ A ⊆ Finset.univ.erase v,
-      FreeOn χ A 6 5 5 ∧ FreeOn χ ((Finset.univ.erase v) \ A) 6 4 6 := by
-  sorry
+      FreeOn χ A 6 5 5 ∧ FreeOn χ ((Finset.univ.erase v) \ A) 6 4 6 :=
+  ⟨l1W21, freeOn_univ_of_check (by norm_num) (by norm_num) (by native_decide) (by native_decide)
+    (by native_decide), l1W21_noSplit, l1W21_deletionsSplit⟩
 
 /-- No `c`-path on `len` vertices inside `V`. -/
 def NoPathOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (c : Bool) (len : ℕ) : Prop :=
@@ -896,6 +935,20 @@ def NoPathOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (c : Bool) (len :
 def NoGonTypeOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (α β : ℕ) : Prop :=
   ¬ ∃ l₁ l₂ : List (Fin n), IsPath χ false l₁ ∧ IsPath χ true l₂ ∧ l₁.length = α ∧
     l₂.length = β ∧ l₁.head? = l₂.head? ∧ l₁.getLast? = l₂.getLast? ∧ Within V l₁ ∧ Within V l₂
+
+/-- The four relaxed splits of `l1W25` (each drops one structure type; stored by
+`analysis/l1_obstruction.py --drop` and re-verified by brute force in the tests).  By the
+witness. -/
+theorem l1W25_relaxedSplits :
+    (∃ A : Finset (Fin 25), NoPathOn l1W25 A false 5 ∧ NoPathOn l1W25 A true 5 ∧
+      FreeOn l1W25 (Finset.univ \ A) 6 4 6) ∧
+    (∃ A : Finset (Fin 25), NoPathOn l1W25 A false 5 ∧ NoGonTypeOn l1W25 A 4 4 ∧
+      FreeOn l1W25 (Finset.univ \ A) 6 4 6) ∧
+    (∃ A : Finset (Fin 25), FreeOn l1W25 A 6 5 5 ∧
+      NoPathOn l1W25 (Finset.univ \ A) true 6 ∧ NoGonTypeOn l1W25 (Finset.univ \ A) 3 5) ∧
+    (∃ A : Finset (Fin 25), FreeOn l1W25 A 6 5 5 ∧
+      NoPathOn l1W25 (Finset.univ \ A) false 4 ∧ NoPathOn l1W25 (Finset.univ \ A) true 6) := by
+  sorry
 
 /-- **Every structure type is essential** to the obstruction on the first L1 counterexample
 (`data/l1-56-nosplit-1.json`).  It has no split, but it splits as soon as any one of the four
@@ -912,14 +965,27 @@ theorem l1Witness25_everyTypeNeeded : ∃ χ : Colouring 25, FreeOn χ Finset.un
     (∃ A : Finset (Fin 25), FreeOn χ A 6 5 5 ∧
       NoPathOn χ (Finset.univ \ A) true 6 ∧ NoGonTypeOn χ (Finset.univ \ A) 3 5) ∧
     (∃ A : Finset (Fin 25), FreeOn χ A 6 5 5 ∧
-      NoPathOn χ (Finset.univ \ A) false 4 ∧ NoPathOn χ (Finset.univ \ A) true 6) := by
+      NoPathOn χ (Finset.univ \ A) false 4 ∧ NoPathOn χ (Finset.univ \ A) true 6) :=
+  ⟨l1W25, l1W25_free, l1W25_noSplit, l1W25_relaxedSplits⟩
+
+/-- On `l1W25` an L2 partition exists and neither level split is valid
+(`analysis/l2_rules.py`).  By the witness. -/
+theorem l1W25_levels : (∃ A₁ A₂, SplitValid3 l1W25 A₁ A₂) ∧
+    ∀ p ∈ levelSplits l1W25, ¬ SplitValid3 l1W25 p.1 p.2 := by
   sorry
 
 /-- **The level rule fails for L2** on the first L1 counterexample (both the "ends" and the
 "starts" version; on 98 of 100 sampled `(7,5,6)`-free colourings at `m = 25` too,
 `analysis/l2_rules.py`).  Confidence ~95% (by the witness). -/
 theorem levelSplits_fail : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
-    (∃ A₁ A₂, SplitValid3 χ A₁ A₂) ∧ ∀ p ∈ levelSplits χ, ¬ SplitValid3 χ p.1 p.2 := by
+    (∃ A₁ A₂, SplitValid3 χ A₁ A₂) ∧ ∀ p ∈ levelSplits χ, ¬ SplitValid3 χ p.1 p.2 :=
+  ⟨l1W25, l1W25_free, l1W25_levels⟩
+
+/-- On `data/l2-strip2-fail-1.json` an L2 partition exists and no strip-of-strip candidate is
+valid (`analysis/l2_rules.py`).  By the witness. -/
+theorem strip2W25_fails : (∃ A₁ A₂, SplitValid3 strip2W25 A₁ A₂) ∧
+    ∀ B ∈ stripCandidates 5 6 strip2W25, ∀ A₂ ∈ stripCandidatesOn 5 5 strip2W25 (Finset.univ \ B),
+      ¬ SplitValid3 strip2W25 ((Finset.univ \ B) \ A₂) A₂ := by
   sorry
 
 /-- **The strip-of-strip rule fails for L2** on `data/l2-strip2-fail-1.json` (which has an L2
@@ -930,8 +996,9 @@ L1 failures at `m = 25`; one vertex moved afterwards repairs 5 of the other 8.  
 theorem strip2_fails : ∃ χ : Colouring 25, FreeOn χ Finset.univ 7 5 6 ∧
     (∃ A₁ A₂, SplitValid3 χ A₁ A₂) ∧
     ∀ B ∈ stripCandidates 5 6 χ, ∀ A₂ ∈ stripCandidatesOn 5 5 χ (Finset.univ \ B),
-      ¬ SplitValid3 χ ((Finset.univ \ B) \ A₂) A₂ := by
-  sorry
+      ¬ SplitValid3 χ ((Finset.univ \ B) \ A₂) A₂ :=
+  ⟨strip2W25, freeOn_univ_of_check (by norm_num) (by norm_num) (by native_decide) (by native_decide)
+    (by native_decide), strip2W25_fails⟩
 
 open Classical in
 /-- The image of the `α`-statistic: the `(a-2)`-subsets `{α_i + i - 1}` of `[a+b-4]` hit by the
@@ -972,6 +1039,239 @@ def pascalSplit4_5_6 : Prop := PascalSplit4
 
 end Open
 
+/-! ### Round 4 (campaign round 3, 2026-10-06): the two-step split on Baek's column
+
+`docs/HUMAN-P756.md` §14-§15.  The decisive test of round 3's recommendation: look for a
+definable split rule where the theorem is known, Baek's column `a = 4`, at the two-step level
+`(4,b) → (4,b-2) + (3,b-1) + (3,b)`, i.e. `N(b,4,b) = [C(b-3,2) + 1] + (b-3) + (b-2)`
+(`d1N_twoStep`).  The statement `PascalSplitTwo4 b` is implied by L1 on two rungs
+(`pascalSplitTwo4_of_pascalSplit`) and gives Baek's bound by counting
+(`d1On_of_pascalSplitTwo4`).  Findings (`analysis/baek_column.py`,
+`data/baek-column-2026-10-06.jsonl`):
+
+* the statement itself held on every sample (`b = 6, 7, 8, 9`), as the lattice predicts;
+* four definable rule families (`TwoStepRuleFamilies`: Baek's deletion set Δ iterated, the
+  cup-end levels, two strips of one α-statistic, a strip of the rest's statistic) and their
+  union fail from `b = 7` on (`Refuted.not_twoStepRuleFamilies_7`), at rates rising with `b`
+  (`1/6089`, `6/1000`, `2/150` at `b = 7, 8, 9`), every failure repaired by moving one vertex;
+* at `b = 6` the union passed all 5000 samples, but no single member did better than 57% at
+  `m = 11`: the families pass by search, not by a canonical choice;
+* Baek's own proof, read as an algorithm, peels Δ and leaves a set with no `(b-1)`-cup (his
+  (∗∗), `Literature.baekDeltaCupFree`; 100% of samples), but not a gon-free one (33-60% of
+  samples, `Refuted.baekT7_deltaKeepsGon`): his induction carries interweaved laced cups
+  (Thm 5.10, no gon hypothesis), and gon-freeness enters once, at the top (Lemma 5.2).  It is
+  not a Pascal split. -/
+
+/-- **The two-step Pascal split `T(b)` on Baek's column**: a set free for `(b, 4, b)` is a
+disjoint union of a `(b-2, 4, b-2)`-free part (Baek two rungs down), a `(b-2, 3, b-1)`-free
+part (a cup set of at most `b-3` points) and a `(b-1, 3, b)`-free part (a cup set of at most
+`b-2` points). -/
+def PascalSplitTwo4 (b : ℕ) : Prop :=
+  ∀ n (χ : Colouring n) (V : Finset (Fin n)), FreeOn χ V b 4 b →
+    ∃ A₁ ⊆ V, ∃ A₂ ⊆ V \ A₁, FreeOn χ A₁ (b - 2) 4 (b - 2) ∧ FreeOn χ A₂ (b - 2) 3 (b - 1) ∧
+      FreeOn χ ((V \ A₁) \ A₂) (b - 1) 3 b
+
+/-- `N(b,4,b) = N(b-2,4,b-2) + N(b-2,3,b-1) + N(b-1,3,b)`, i.e.
+`C(b-1,2) + 1 = [C(b-3,2) + 1] + (b-3) + (b-2)` (by hand), for `b = 6..9`. -/
+theorem d1N_twoStep : ∀ b ∈ Finset.Icc 6 9,
+    d1N 4 b = d1N 4 (b - 2) + d1N 3 (b - 1) + d1N 3 b := by decide
+
+/-- The two-step split is a Pascal statement: with the three leaf bounds it gives Baek's. -/
+theorem d1On_of_pascalSplitTwo4 {b : ℕ} (hb : 6 ≤ b) (hT : PascalSplitTwo4 b)
+    (h1 : D1On 4 (b - 2)) (h2 : D1On 3 (b - 1)) (h3 : D1On 3 b)
+    (hN : d1N 4 (b - 2) + d1N 3 (b - 1) + d1N 3 b = d1N 4 b) : D1On 4 b := by
+  intro n χ V hV
+  rw [show 4 + b - 4 = b by omega] at hV
+  obtain ⟨A₁, hA₁, A₂, hA₂, f1, f2, f3⟩ := hT n χ V hV
+  have c1 := h1 n χ A₁ (by rw [show 4 + (b - 2) - 4 = b - 2 by omega]; exact f1)
+  have c2 := h2 n χ A₂ (by rw [show 3 + (b - 1) - 4 = b - 2 by omega]; exact f2)
+  have c3 := h3 n χ ((V \ A₁) \ A₂) (by rw [show 3 + b - 4 = b - 1 by omega]; exact f3)
+  have e1 := Finset.card_sdiff_of_subset hA₁
+  have e2 := Finset.card_sdiff_of_subset hA₂
+  have e3 := Finset.card_le_card hA₁
+  have e4 := Finset.card_le_card hA₂
+  omega
+
+/-- **L1 on two rungs gives the two-step split** (refining a leaf weakens the statement, §10). -/
+theorem pascalSplitTwo4_of_pascalSplit {b : ℕ} (hb : 6 ≤ b) (hL : PascalSplit 4 b)
+    (hL' : PascalSplit 4 (b - 1)) : PascalSplitTwo4 b := by
+  intro n χ V hV
+  obtain ⟨A, hAV, hA, hB⟩ := hL n χ V (by rw [show 4 + b - 4 = b by omega]; exact hV)
+  obtain ⟨A₁, hA₁A, h1, h2⟩ :=
+    hL' n χ A (by rw [show 4 + (b - 1) - 4 = 4 + b - 5 by omega]; exact hA)
+  have hset : (V \ A₁) \ (A \ A₁) = V \ A := by
+    ext x
+    simp only [Finset.mem_sdiff]
+    constructor
+    · rintro ⟨⟨hv, h1⟩, h2⟩
+      exact ⟨hv, fun ha => h2 ⟨ha, h1⟩⟩
+    · rintro ⟨hv, ha⟩
+      exact ⟨⟨hv, fun h => ha (hA₁A h)⟩, fun h => ha h.1⟩
+  refine ⟨A₁, hA₁A.trans hAV, A \ A₁, fun x hx => ?_, ?_, ?_, ?_⟩
+  · simp only [Finset.mem_sdiff] at hx ⊢
+    exact ⟨hAV hx.1, hx.2⟩
+  · rw [show 4 + (b - 1) - 5 = b - 2 by omega, show b - 1 - 1 = b - 2 by omega] at h1
+    exact h1
+  · rw [show 4 + (b - 1) - 5 = b - 2 by omega] at h2
+    exact h2
+  · rw [show 4 + b - 5 = b - 1 by omega] at hB
+    rw [hset]
+    exact hB
+
+/-- A valid two-step partition of all vertices, given by its `(b-2, 3, b-1)` part `A₂` and its
+`(b-1, 3, b)` part `B`; the rest is the Baek part. -/
+def TwoStepValid {n : ℕ} (χ : Colouring n) (b : ℕ) (A₂ B : Finset (Fin n)) : Prop :=
+  Disjoint A₂ B ∧ FreeOn χ ((Finset.univ \ B) \ A₂) (b - 2) 4 (b - 2) ∧
+    FreeOn χ A₂ (b - 2) 3 (b - 1) ∧ FreeOn χ B (b - 1) 3 b
+
+/-! **The rule families** (`analysis/baek_column.py`).  Each is a small definable family of
+partitions, and a family passes on a colouring if some member is valid. -/
+
+/-- A strip of the `(4, ·)` `α`-statistic inside `V`, in one of four views: cap-start or cap-end
+labels (`endLab`), `S` or its mirror (`mir`). -/
+noncomputable def stripView {n : ℕ} (mir endLab : Bool) (χ : Colouring n) (V : Finset (Fin n))
+    (k : ℕ) : Finset (Fin n) :=
+  if mir then
+    (stripOfOn 4 (if endLab then capEndLabelOn 4 (mirrorC χ) (V.image Fin.rev)
+        else capStartLabelOn (mirrorC χ) (V.image Fin.rev)) (mirrorC χ) (V.image Fin.rev) k).image
+      Fin.rev
+  else stripOfOn 4 (if endLab then capEndLabelOn 4 χ V else capStartLabelOn χ V) χ V k
+
+open Classical in
+/-- Baek's `β` inside `V`: the longest blue path inside `V` ending at `p`. -/
+noncomputable def betaOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (p : Fin n) : ℕ :=
+  Nat.findGreatest (fun L => ∃ l, l.length = L ∧ IsPath χ true l ∧ l.getLast? = some p ∧
+    Within V l) n
+
+open Classical in
+/-- **Baek's deletion set Δ** inside `V` ([Baek] proof of Thm 5.10): the leftmost point of each
+`β`-row `1..rows`. -/
+noncomputable def deltaOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (rows : ℕ) :
+    Finset (Fin n) :=
+  (Finset.Icc 1 rows).biUnion fun i =>
+    if h : (V.filter fun p => betaOn χ V p = i).Nonempty then
+      {(V.filter fun p => betaOn χ V p = i).min' h} else ∅
+
+/-- Δ in `S` or in its mirror (pulled back). -/
+noncomputable def deltaSide {n : ℕ} (mir : Bool) (χ : Colouring n) (V : Finset (Fin n))
+    (rows : ℕ) : Finset (Fin n) :=
+  if mir then (deltaOn (mirrorC χ) (V.image Fin.rev) rows).image Fin.rev else deltaOn χ V rows
+
+open Classical in
+/-- Right (`left = false`) or left ends of blue `len`-paths inside `V`. -/
+noncomputable def cupEndsOn {n : ℕ} (χ : Colouring n) (V : Finset (Fin n)) (len : ℕ)
+    (left : Bool) : Finset (Fin n) :=
+  V.filter fun x => ∃ l, l.length = len ∧ IsPath χ true l ∧ Within V l ∧
+    (if left then l.head? = some x else l.getLast? = some x)
+
+/-- **The four rule families for `T(b)`** (some member valid):
+`fixed2` two strips `k₁ ≠ k₂` of one statistic of `S` (`B` = the first, `A₂` = the second
+minus `B`); `strip2` a strip `B` of `S`, then a strip of the rest's own statistic; `delta2` Δ
+of `S`, then Δ of the rest (either side at each step; Baek's own choice is one member);
+`ends2` the right or left ends of `(b-1)`-cups, then of `(b-2)`-cups in the rest. -/
+def TwoStepRuleFamilies (b : ℕ) : Prop :=
+  ∀ n (χ : Colouring n), FreeOn χ Finset.univ b 4 b →
+    (∃ mir endLab, ∃ k₁ ∈ Finset.Icc 1 b, ∃ k₂ ∈ Finset.Icc 1 b, k₁ ≠ k₂ ∧
+      TwoStepValid χ b (stripView mir endLab χ Finset.univ k₂ \ stripView mir endLab χ Finset.univ k₁)
+        (stripView mir endLab χ Finset.univ k₁)) ∨
+    (∃ m₁ e₁ m₂ e₂, ∃ k₁ ∈ Finset.Icc 1 b, ∃ k₂ ∈ Finset.Icc 1 b,
+      TwoStepValid χ b (stripView m₂ e₂ χ (Finset.univ \ stripView m₁ e₁ χ Finset.univ k₁) k₂)
+        (stripView m₁ e₁ χ Finset.univ k₁)) ∨
+    (∃ s₁ s₂, TwoStepValid χ b
+      (deltaSide s₂ χ (Finset.univ \ deltaSide s₁ χ Finset.univ (b - 2)) (b - 3))
+      (deltaSide s₁ χ Finset.univ (b - 2))) ∨
+    (∃ e₁ e₂, TwoStepValid χ b
+      (cupEndsOn χ (Finset.univ \ cupEndsOn χ Finset.univ (b - 1) e₁) (b - 2) e₂)
+      (cupEndsOn χ Finset.univ (b - 1) e₁))
+
+namespace Literature
+
+/-- **[Baek] (∗∗)** (proof of Thm 5.10, read on gon-free sets): if `V` is `(b,4,b)`-free with
+`N(b,4,b)` points, then for one of the two sides, `V` minus Baek's Δ has no blue `(b-1)`-path.
+(Every `β`-row is nonempty by his Lemma 5.9; the side is his WLOG, available because Lemmas 5.7
+and 5.2 rule out the other case on gon-free sets.)  Faithful-or-weaker: `∃` side.  Measured as
+a check of our Δ (`baek_column.py --delta-audit`): 100% on samples at `b = 5, 6, 7`, and it
+fails off-hypothesis (full occupancy, no gon condition: the top row survives). -/
+def baekDeltaCupFree : Prop :=
+  ∀ b, 4 ≤ b → ∀ n (χ : Colouring n), FreeOn χ Finset.univ b 4 b → n = d1N 4 b →
+    ∃ s : Bool, ¬ ∃ l, l.length = b - 1 ∧ IsPath χ true l ∧
+      Within (Finset.univ \ deltaSide s χ Finset.univ (b - 2)) l
+
+end Literature
+
+theorem baekT7_free : FreeOn baekT7 Finset.univ 7 4 7 :=
+  freeOn_univ_of_check (by norm_num) (by norm_num) (by native_decide) (by native_decide)
+    (by native_decide)
+
+namespace Open
+
+/-- **`T(b)` on Baek's column.**  Implied by L1(4,b) ∧ L1(4,b-1) (`pascalSplitTwo4_of_pascalSplit`).
+Held on every sample: 5000 at `b = 6` (`m = 7..11`), 6089 + 89 Baek–Balko subsets at `b = 7`,
+1000 at `b = 8`, 150 at `b = 9` (`analysis/baek_column.py`, the `exists` count).  At `b = 5` it
+is trivial (a blue triple plus two arbitrary pairs).  Confidence ~90% for all `b`. -/
+def pascalSplitTwo4 : Prop := ∀ b, 6 ≤ b → PascalSplitTwo4 b
+
+/-- **The rule families at `b = 6`**: valid on all 5000 samples (`m = 7..11`, the `fixed2` and
+`strip2` families each), but no single member of `fixed2` is valid on more than 57% of them at
+`m = 11`.  Not exhaustive (the `(6,4,6)`-free colourings number in the millions from `m = 7`).
+Confidence ~60%; moot, since the families fail one rung up. -/
+def twoStepRuleFamilies_6 : Prop := TwoStepRuleFamilies 6
+
+end Open
+
+namespace Refuted
+
+/-- On `data/baek-column-T7-anyfail-s31.json` (`baekT7`, 16 vertices, `(7,4,7)`-free by
+`baekT7_free`) a two-step partition exists (`A₂ = {1,7,10,12}`, `B = {9,11,13,14,15}`, found by
+explicit structure enumeration with two solvers and re-verified by brute force in
+`tests/test_baek_column.py`), and no member of any of the four rule families is valid
+(`analysis/baek_column.py 7 --witness ...`; one vertex move repairs it).  It is the only such
+colouring in 6089 samples at `b = 7`.  By the witness; confidence ~95%. -/
+theorem baekT7_rulesFail : (∃ A₂ B, TwoStepValid baekT7 7 A₂ B) ∧
+    ¬ ((∃ mir endLab, ∃ k₁ ∈ Finset.Icc 1 7, ∃ k₂ ∈ Finset.Icc 1 7, k₁ ≠ k₂ ∧
+      TwoStepValid baekT7 7
+        (stripView mir endLab baekT7 Finset.univ k₂ \ stripView mir endLab baekT7 Finset.univ k₁)
+        (stripView mir endLab baekT7 Finset.univ k₁)) ∨
+    (∃ m₁ e₁ m₂ e₂, ∃ k₁ ∈ Finset.Icc 1 7, ∃ k₂ ∈ Finset.Icc 1 7,
+      TwoStepValid baekT7 7
+        (stripView m₂ e₂ baekT7 (Finset.univ \ stripView m₁ e₁ baekT7 Finset.univ k₁) k₂)
+        (stripView m₁ e₁ baekT7 Finset.univ k₁)) ∨
+    (∃ s₁ s₂, TwoStepValid baekT7 7
+      (deltaSide s₂ baekT7 (Finset.univ \ deltaSide s₁ baekT7 Finset.univ (7 - 2)) (7 - 3))
+      (deltaSide s₁ baekT7 Finset.univ (7 - 2))) ∨
+    (∃ e₁ e₂, TwoStepValid baekT7 7
+      (cupEndsOn baekT7 (Finset.univ \ cupEndsOn baekT7 Finset.univ (7 - 1) e₁) (7 - 2) e₂)
+      (cupEndsOn baekT7 Finset.univ (7 - 1) e₁))) := by
+  sorry
+
+/-- **No rule family works on Baek's column at `b = 7`**, where the theorem is known and the
+two-step statement holds. -/
+theorem not_twoStepRuleFamilies_7 : ¬ TwoStepRuleFamilies 7 := fun h =>
+  baekT7_rulesFail.2 (h 16 baekT7 baekT7_free)
+
+/-- **Baek's Δ keeps a gon.**  On `baekT7`, with Δ taken in `S` (`{0,1,3,5,7}`, not even a cup
+set) or in the mirror (`{9,11,13,14,15}`), the rest has no blue 6-path (as (∗∗) says) but does
+contain a weak `(3,5)`-gon (`{2,4,6,8,10,11}`, resp. `{0,1,3,5,10,12}`), so `S \ Δ` is not
+`(6,4,6)`-free.  Over samples the rest is gon-free on 33-60% (`--delta-audit`).  By the
+witness; confidence ~95%. -/
+theorem baekT7_deltaKeepsGon : ∀ s : Bool,
+    (¬ ∃ l, l.length = 6 ∧ IsPath baekT7 true l ∧
+      Within (Finset.univ \ deltaSide s baekT7 Finset.univ 5) l) ∧
+    ¬ FreeOn baekT7 (Finset.univ \ deltaSide s baekT7 Finset.univ 5) 6 4 6 := by
+  sorry
+
+end Refuted
+
+/-- **The Pascal family as a proof strategy for `P(7,5,6)` (closing statement).**  Every Pascal
+statement of the lattice is a vertex partition of the colouring into parts free for smaller
+first-diagonal rungs; a human proof needs a rule choosing it.  This names the combined
+reduction a future proof would have to discharge with the global coupling of §11: L2 plus
+Baek. -/
+def PascalRouteClosed : Prop := Literature.baekOn → PascalSplit3 → AbsP 0 7 5 6 26
+
+theorem pascalRouteClosed : PascalRouteClosed := absP_7_5_6_of_pascalSplit3
+
+
 /-! ### Maze rows for this route
 
 Kept here rather than in `Maze.lean` (which another session is editing); same `#maze_audit`
@@ -994,7 +1294,10 @@ def rows : List RowInfo := [
   ⟨"the B-side refinement (6,5,5)+(5,4,5)+(5,3,6) of the Pascal split", false⟩,
   ⟨"a local template behind the L1(5,6) failures", false⟩,
   ⟨"level and strip-of-strip split rules for L2(5,6)", false⟩,
-  ⟨"alpha-statistic holes of a fixed shape (one or both labellings)", false⟩]
+  ⟨"alpha-statistic holes of a fixed shape (one or both labellings)", false⟩,
+  ⟨"definable rules for the two-step split on Baek's column (Delta, levels, strips)", false⟩,
+  ⟨"Baek's own proof of P(n,4,n) read as a Pascal split (his Delta as a part)", false⟩,
+  ⟨"the Pascal-split family as the route to a human proof of P(7,5,6)", false⟩]
 
 /-- refuted: gon-free colourings at `a = 5` have joins of `(b-1)`-cups, cup starts right of cup
 ends, and 7 mutually interweaved laced 5-cups.  refuted: right ends of red 4-paths number 16 >
@@ -1012,7 +1315,15 @@ recurring template behind the L1 failures (vertex-minimal ones have 21-24 vertic
 non-isomorphic, every structure type essential); refuted: the level rule and the strip-of-strip
 rule for L2 (valid on 2 and 91 of 100 sampled colourings at `m = 25`); refuted: a fixed
 hole shape for the `α`-statistic (26 patterns at `(4,5)`), and a joint bound from both slope
-labellings (together they can cover every slot). -/
+labellings (together they can cover every slot).
+Round 4 (campaign round 3): refuted: every rule family for the two-step split on Baek's
+column, where the theorem is known (fails from `b = 7`, rates rising with `b`; at `b = 6` the
+families pass only by searching ~100 members); refuted: Baek's proof as a Pascal split (his Δ
+leaves a cup-free but not a gon-free rest; his induction carries a cup structure, not
+gon-freeness).  closed: the Pascal-split family as a route to a human proof of `P(7,5,6)` -
+its truth is cheap at the bottom of the lattice, its value is a rule, and no rule exists even
+on Baek's column.  A future proof needs the global coupling of all four structure types (§11),
+which no partition rule tested here encodes. -/
 def links : List Link := [
   ⟨"Baek's a = 4 skeleton (joins, separation, interweaved laced cups) at a = 5",
     [``Refuted.not_baekJoin5_5, ``Refuted.not_baekJoin5_6, ``Refuted.not_baekSeparation5_5,
@@ -1043,7 +1354,18 @@ def links : List Link := [
     [``Open.pascalSplit3_5_6, ``Open.pascalSplit4_5_6]⟩,
   ⟨"alpha-statistic holes of a fixed shape (one or both labellings)", [``Refuted.alphaHoles_wander, ``Refuted.alphaTwoLabellings_cover,
       ``d1N_add_holes],
-    [``Open.firstDiagonal]⟩]
+    [``Open.firstDiagonal]⟩,
+  ⟨"definable rules for the two-step split on Baek's column (Delta, levels, strips)",
+    [``Refuted.not_twoStepRuleFamilies_7, ``Refuted.baekT7_rulesFail, ``baekT7_free,
+      ``pascalSplitTwo4_of_pascalSplit, ``d1On_of_pascalSplitTwo4, ``d1N_twoStep],
+    [``Open.pascalSplitTwo4, ``Open.twoStepRuleFamilies_6]⟩,
+  ⟨"Baek's own proof of P(n,4,n) read as a Pascal split (his Delta as a part)",
+    [``Refuted.baekT7_deltaKeepsGon, ``Literature.baekDeltaCupFree], []⟩,
+  ⟨"the Pascal-split family as the route to a human proof of P(7,5,6)",
+    [``Refuted.not_twoStepRuleFamilies_7, ``Refuted.not_pascalSplit_5_6,
+      ``Refuted.not_pascalSplit3B, ``Refuted.levelSplits_fail, ``Refuted.strip2_fails,
+      ``pascalSplit4_of_pascalSplit3, ``pascalRouteClosed],
+    [``Open.pascalSplit3_5_6]⟩]
 
 def legacy : List String := []
 
