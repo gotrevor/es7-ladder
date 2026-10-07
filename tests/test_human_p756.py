@@ -314,3 +314,114 @@ def test_extend_witness_control_and_counterexample():
     r = last_json([EXTEND, "7", "5", "6", "26", os.path.join(HERE, "data", "l1-56-nosplit-1.json"),
                    "--cap", "120"])
     assert r["result"] == "UNSAT" and r["placements_tried"] == 26
+
+
+# ---------------------------------------------------------------- round 3 (docs §10-§13)
+
+L2CEGAR = os.path.join(HERE, "analysis", "l2_cegar.py")
+OBSTR = os.path.join(HERE, "analysis", "l1_obstruction.py")
+HOLES = os.path.join(HERE, "analysis", "alpha_holes.py")
+
+
+def has_path(blue, V, colour, length):
+    return any(is_path(blue, colour, p) for p in itertools.combinations(sorted(V), length))
+
+
+def has_gon(blue, V, al, be):
+    V = sorted(V)
+    for x, z in itertools.combinations(V, 2):
+        mid = [v for v in V if x < v < z]
+        if any(is_path(blue, False, (x, *q, z)) for q in itertools.combinations(mid, al - 2)) and \
+                any(is_path(blue, True, (x, *q, z)) for q in itertools.combinations(mid, be - 2)):
+            return True
+    return False
+
+
+def test_l2_cegar_known_answers():
+    # Teeth: aimed at L1 itself (parts 5,5;4,6) next to a known L1 counterexample, the 2QBF must
+    # return a counterexample, and the brute-force enumerator must confirm it has no split.
+    # Trivial positive: on 6 vertices every colouring has the L2 partition 2 + 2 + 2 (no
+    # forbidden structure of any part has fewer than 3 vertices), so the full 2QBF must VERIFY.
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "cx.json")
+        r = last_json([L2CEGAR, "cegar", "5", "6", "--m", "25", "--parts", "5,5;4,6", "--seeds",
+                       os.path.join(HERE, "data", "l1-56-nosplit-1.json"), "--agree", "0.7",
+                       "--tries", "2", "--cap", "120", "--save", out])
+        assert r["result"] == "COUNTEREXAMPLE"
+        assert last_json([NOSPLIT, "5", "6", out])["result"] == "NOSPLIT"
+    r = last_json([L2CEGAR, "cegar", "5", "6", "--m", "6", "--cube", "0", "--tries", "1",
+                   "--per-seed", "100000", "--cap", "120"])
+    assert r["result"] == "VERIFIED"
+
+
+def test_refinement_b_is_false_but_l2_holds_there():
+    # data/l2b-56-nopartition-1.json: (7,5,6)-free (brute force + ./es7 check); no partition
+    # into (6,5,5)-, (5,4,5)-, (5,3,6)-free classes (two solvers over explicit structures); but an
+    # L2 partition exists, re-verified here by brute force, sizes forced to 7 + 7 + 11.
+    path = os.path.join(HERE, "data", "l2b-56-nopartition-1.json")
+    w, blue = load("l2b-56-nopartition-1.json")
+    assert w["n"] == 25 and free_brute(blue, range(25), 5, 6)
+    assert last_json([ES7, "check", path])["witness_ok"]
+    assert last_json([NOSPLIT, "5", "6", path, "--parts", "5,5;4,5;3,6"])["result"] == "NONE"
+    r = last_json([NOSPLIT, "5", "6", path, "--parts", "5,4;4,5;4,6"])
+    C = r["classes"]
+    assert sorted(v for c in C for v in c) == list(range(25))
+    assert free_brute(blue, C[0], 5, 4) and free_brute(blue, C[1], 4, 5)
+    assert free_brute(blue, C[2], 4, 6)
+
+
+def test_every_structure_type_is_needed_for_the_obstruction():
+    # On the first L1 counterexample, dropping any one of the four structure types that occur
+    # (A side: blue 5-paths, (4,4)-gons; B side: red 4-paths, (3,5)-gons) lets it split.  Each
+    # relaxed split is re-verified here by brute force against the relaxed definition.
+    w, blue = load("l1-56-nosplit-1.json")
+    with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as fh:
+        fh.write(json.dumps(w) + "\n")
+    try:
+        r = last_json([OBSTR, fh.name, "--drop"])
+    finally:
+        os.unlink(fh.name)
+    d = r["split_if_dropped"]
+    V = set(range(25))
+    A = set(d["A:gon44"])
+    assert not has_path(blue, A, False, 5) and not has_path(blue, A, True, 5)
+    assert free_brute(blue, V - A, 4, 6)
+    A = set(d["A:blue5"])
+    assert not has_path(blue, A, False, 5) and not has_gon(blue, A, 4, 4)
+    assert free_brute(blue, V - A, 4, 6)
+    A = set(d["B:red4"])
+    assert free_brute(blue, A, 5, 5)
+    assert not has_path(blue, V - A, True, 6) and not has_gon(blue, V - A, 3, 5)
+    A = set(d["B:gon35"])
+    assert free_brute(blue, A, 5, 5)
+    assert not has_path(blue, V - A, False, 4) and not has_path(blue, V - A, True, 6)
+
+
+def test_vertex_minimal_l1_counterexample_on_21():
+    # data/l1-56-nosplit-m21.json: (7,5,6)-free, no L1 split, and every one-vertex deletion
+    # splits (the split re-verified here by brute force): a vertex-minimal counterexample.
+    path = os.path.join(HERE, "data", "l1-56-nosplit-m21.json")
+    w, blue = load("l1-56-nosplit-m21.json")
+    assert w["n"] == 21 and free_brute(blue, range(21), 5, 6)
+    assert last_json([NOSPLIT, "5", "6", path])["result"] == "NOSPLIT"
+    with tempfile.TemporaryDirectory() as d:
+        for v in range(21):
+            keep = [x for x in range(21) if x != v]
+            s = "".join("+" if blue[keep[i], keep[j], keep[k]] else "-"
+                        for i, j, k in itertools.combinations(range(20), 3))
+            p = os.path.join(d, f"del{v}.json")
+            with open(p, "w") as fh:
+                json.dump({"n": 20, "witness": s}, fh)
+            r = last_json([NOSPLIT, "5", "6", p])
+            assert r["result"] == "SPLIT", v
+            A = {keep[i] for i in r["A"]}
+            assert free_brute(blue, A, 5, 5) and free_brute(blue, set(keep) - A, 4, 6)
+
+
+def test_alpha_statistic_injective_with_three_holes_at_4_5():
+    # [Baek] section 3: the alpha-statistic is injective on 4-cap-free sets, into the 2-subsets
+    # of [5] (C(5,2) = 10 slots); a (5,4,5)-free set on N = 7 vertices therefore misses exactly
+    # 10 - 7 = 3 = C(3,1) slots (the holes), whatever their positions.
+    r = last_json([HOLES, "4", "5", "--m", "7", "--all"])
+    assert r["non_injective_or_out_of_range"] == 0 and r["colourings"] > 0
+    assert all(len(h) == 3 for h, _, _ in r["top"])
