@@ -953,6 +953,15 @@ theorem alphaHoles_wander : ∃ χ₁ χ₂ : Colouring 7, FreeOn χ₁ Finset.u
     alphaImage 4 (capStartLabel χ₁) χ₁ ≠ alphaImage 4 (capStartLabel χ₂) χ₂ := by
   sorry
 
+/-- **Two slope labellings give no joint hole bound**: on `data/alpha-two-labellings-4-5.json`
+(`(5,4,5)`-free, 7 vertices) the `α`-images under the cap-start and the cap-end labellings
+together cover all 10 slots of `T_{4,5}`.  At `(5,6)` the union reaches 30 of 35 slots on 60
+sampled colourings, and the two images agree pointwise on all vertices only 28 times in 60.
+Confidence ~95% (by the witness). -/
+theorem alphaTwoLabellings_cover : ∃ χ : Colouring 7, FreeOn χ Finset.univ 5 4 5 ∧
+    (alphaImage 4 (capStartLabel χ) χ ∪ alphaImage 4 (capEndLabel 4 χ) χ).card = Nat.choose 5 2 := by
+  sorry
+
 end Refuted
 
 namespace Open
@@ -985,7 +994,7 @@ def rows : List RowInfo := [
   ⟨"the B-side refinement (6,5,5)+(5,4,5)+(5,3,6) of the Pascal split", false⟩,
   ⟨"a local template behind the L1(5,6) failures", false⟩,
   ⟨"level and strip-of-strip split rules for L2(5,6)", false⟩,
-  ⟨"alpha-statistic holes of a fixed shape", false⟩]
+  ⟨"alpha-statistic holes of a fixed shape (one or both labellings)", false⟩]
 
 /-- refuted: gon-free colourings at `a = 5` have joins of `(b-1)`-cups, cup starts right of cup
 ends, and 7 mutually interweaved laced 5-cups.  refuted: right ends of red 4-paths number 16 >
@@ -1002,7 +1011,8 @@ targeted 2QBF, which finds no L2 counterexample near any L1 failure); refuted: a
 recurring template behind the L1 failures (vertex-minimal ones have 21-24 vertices, 49 pairwise
 non-isomorphic, every structure type essential); refuted: the level rule and the strip-of-strip
 rule for L2 (valid on 2 and 91 of 100 sampled colourings at `m = 25`); refuted: a fixed
-hole shape for the `α`-statistic (26 patterns at `(4,5)`). -/
+hole shape for the `α`-statistic (26 patterns at `(4,5)`), and a joint bound from both slope
+labellings (together they can cover every slot). -/
 def links : List Link := [
   ⟨"Baek's a = 4 skeleton (joins, separation, interweaved laced cups) at a = 5",
     [``Refuted.not_baekJoin5_5, ``Refuted.not_baekJoin5_6, ``Refuted.not_baekSeparation5_5,
@@ -1031,7 +1041,8 @@ def links : List Link := [
   ⟨"level and strip-of-strip split rules for L2(5,6)",
     [``Refuted.levelSplits_fail, ``Refuted.strip2_fails],
     [``Open.pascalSplit3_5_6, ``Open.pascalSplit4_5_6]⟩,
-  ⟨"alpha-statistic holes of a fixed shape", [``Refuted.alphaHoles_wander, ``d1N_add_holes],
+  ⟨"alpha-statistic holes of a fixed shape (one or both labellings)", [``Refuted.alphaHoles_wander, ``Refuted.alphaTwoLabellings_cover,
+      ``d1N_add_holes],
     [``Open.firstDiagonal]⟩]
 
 def legacy : List String := []

@@ -2,14 +2,15 @@
 
 **Question.**  Does P(7,5,6) at 26 hold for *arbitrary* 2-colourings of triples (no signotope axiom, `AbsP 0 7 5 6 26`, Lean `Abstract.Open.absP_7_5_6_twoColouring`)?  If so, a purely combinatorial proof may exist.
 
-**Answer so far** (round 2, 2026-10-06; probability log in §9).
+**Answer so far** (round 3, 2026-10-06; probability log in §9).
 - No counterexample to P(7,5,6) for 2-colourings: every hunt came back empty (§1), and the 17 least splittable colourings found in round 2 do not extend to 26 vertices at any placement (§8).
-- **L1(5,6) is false** (§8): 49 colourings on 23-25 vertices with no Pascal split, each re-checked by two independent instruments.  The round-1 reduction `absP_7_5_6_of_pascalSplit` is therefore vacuous.
-- **The route reopens one level finer as L2(5,6)**: a (7,5,6)-free set splits into a (5,5,4)-, a (5,4,5)- and a (6,4,6)-free part, 7 + 7 + 11.  Every leaf is Baek's theorem, the reduction is proved in Lean (`absP_7_5_6_of_pascalSplit3`), and L2 holds on all 49 L1 counterexamples found.
-- No human proof, and no definable split rule (§6): 24 rules tried, all fail somewhere.  The best, Baek's α-statistic Pascal strip, is exact on every (4,5) colouring but fails from (4,7) and (5,5) on.
-- Sibling constraint (§7): the strong-gon version of the a = 4 split is false at (4,7), so any proof of L1 on Baek's column has to use weak gons, and has to use them at the global scale.
+- **L1(5,6) is false** (§8): 49 colourings on 23-25 vertices with no Pascal split, and vertex-minimal ones on 21-24 vertices (§11).
+- **L2(5,6) survives a targeted 2QBF** (§10): no L2 counterexample agrees with any known L1 failure on a random 20-70% of its triples (352 neighbourhoods certified clean), while the same instrument refuted the other one-step refinement, 14 + 7 + 4.
+- **Why L1 fails** (§11): globally, with no template.  Every structure type is essential, the unsatisfiable cores use 253-380 structures on all vertices, and the 49 vertex-minimal failures are pairwise non-isomorphic.
+- No split rule: 24 rules for L1 (§6), and the level and strip-of-strip rules for L2 (§13), all fail somewhere.  A proof must use weak gons globally (§7).
+- **The Pascal family is a lattice, not a single statement** (§10): refining a leaf weakens the statement, so L2 is not the weakest Pascal-type statement with hand-provable leaves, and the bottom of the lattice is about as strong as P(7,5,6) itself.
 
-Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (21).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py` (now with `--sym`), and from round 2 `analysis/split_rules.py`, `analysis/strong_sibling.py`, `analysis/l1_nosplit_check.py`, `analysis/extend_witness.py`.
+Lean record: `lean/ES7Ladder/HumanP756.lean`.  Tests: `tests/test_human_p756.py` (26).  Tools: `analysis/subset_hunt.py`, `analysis/pascal_split.py`, `analysis/l1_verify.py` (now with `--sym`), and from round 2 `analysis/split_rules.py`, `analysis/strong_sibling.py`, `analysis/l1_nosplit_check.py`, `analysis/extend_witness.py`, and from round 3 `analysis/l2_cegar.py`, `analysis/l1_obstruction.py`, `analysis/l2_rules.py`, `analysis/alpha_holes.py`.
 
 ## 1. Counterexample hunts (≤ 2 cores, ~45 min of solver time)
 
@@ -184,7 +185,7 @@ Lean: `Refuted.l1Witness25`, `Refuted.not_pascalSplit_5_6`.
 
 **P(7,5,6) survives them.**  `analysis/extend_witness.py` fixes every old triple and tries every placement of the new vertices: 26 placements per 25-vertex witness, 325 per 24, 2600 per 23.  All 17 are UNSAT at 26.  Its control: w25 with a vertex deleted extends back, SAT.  Lean: `Refuted.l1Witness25_noExtension`.
 
-**L2(5,6)** (`PascalSplit3`) refines the split once on the (6,5,5) part, so every leaf is Baek's theorem or its flip: `V = A₁ ⊔ A₂ ⊔ B` with A₁ (5,5,4)-free (≤ 7), A₂ (5,4,5)-free (≤ 7) and B (6,4,6)-free (≤ 11).  The reduction is proved: `absP_7_5_6_of_pascalSplit3`, from `Literature.baekOn` and L2, with no use of L1(5,5) or of the SAT result for P(6,5,5).  Evidence: on all 49 L1 counterexamples (17 stored + 32 in the m = 24/25 `l2` runs) the partition exists (`--parts "5,4;4,5;4,6"`, 7 + 7 + 11 at m = 25, classes re-verified by brute force in the tests).  So does the other one-step refinement (6,5,5) + (5,4,5) + (5,3,6), 14 + 7 + 4.  On every other sample L1 splits, and L2 follows wherever L1(5,5) splits the (6,5,5) part.  L1(5,5) has never been seen to fail: 685 new samples at m = 13, 14.
+**L2(5,6)** (`PascalSplit3`) refines the split once on the (6,5,5) part, so every leaf is Baek's theorem or its flip (round-3 correction: this makes L2 the *coarsest* all-Baek cut, not the weakest, §10): `V = A₁ ⊔ A₂ ⊔ B` with A₁ (5,5,4)-free (≤ 7), A₂ (5,4,5)-free (≤ 7) and B (6,4,6)-free (≤ 11).  The reduction is proved: `absP_7_5_6_of_pascalSplit3`, from `Literature.baekOn` and L2, with no use of L1(5,5) or of the SAT result for P(6,5,5).  Evidence: on all 49 L1 counterexamples (17 stored + 32 in the m = 24/25 `l2` runs) the partition exists (`--parts "5,4;4,5;4,6"`, 7 + 7 + 11 at m = 25, classes re-verified by brute force in the tests).  So does the other one-step refinement (6,5,5) + (5,4,5) + (5,3,6), 14 + 7 + 4, on these 49 (not everywhere: round 3 found a counterexample, §10).  On every other sample L1 splits, and L2 follows wherever L1(5,5) splits the (6,5,5) part.  L1(5,5) has never been seen to fail: 685 new samples at m = 13, 14.
 
 **Difficulty check for L2.**
 - *Proved implication*: L2(5,6) ∧ Baek ⇒ P(7,5,6) for 2-colourings (Lean, no sorry).
@@ -204,5 +205,65 @@ Lean: `Refuted.l1Witness25`, `Refuted.not_pascalSplit_5_6`.
 | 2026-10-06 r2 | L2(5,6) true | 50% (new) | holds on all 49 L1 failures in both refinements; the same "clean on first samples" caution that L1 deserved |
 | 2026-10-06 r2 | **hand proof via a Pascal-type split within reach** | **4%** (−11) | L1 dead; L2 has three parts and no rule; the best rule (strip) fails from (4,7)/(5,5) on; the strong sibling (§7) shows a proof must use weak gons globally, near the extremal size, which is the hard part of Baek's own proof; not even L1(4,b) has a hand proof.  ≈ P(L2) × P(a mechanism exists and is findable) ≈ 0.5 × 0.08 |
 | 2026-10-06 r2 | P(7,5,6) holds for 2-colourings | 67% (+2) | the least splittable colourings found, presumably the most irregular, do not extend to 26 at any placement; the strong version is undecided (TIMEOUT), so it gives no evidence either way |
+| 2026-10-06 r3 | **L2(5,6) true** | **70%** (+20) | the targeted 2QBF certified 352 neighbourhoods of all known L1 failures clean (any L2 counterexample is an L1 counterexample unless L1(5,5) fails), and the same instrument refuted the sibling refinement 14 + 7 + 4, so it can see this kind of failure; the seven L1 failures counted carry 255-2705 L2 partitions each.  Held back from higher: the unrestricted 2QBF at m = 25 did not finish (739 rounds) |
+| 2026-10-06 r3 | B-side refinement (14 + 7 + 4) true | **0%** (new) | counterexample at m = 25, two independent checks (§10) |
+| 2026-10-06 r3 | L1(5,5) true | 80% (0) | no new evidence |
+| 2026-10-06 r3 | **hand proof via a Pascal-type split within reach** | **3%** (−1) | ≈ P(L2) × P(a rule exists and is findable here) ≈ 0.7 × 0.04.  Up: L2 is likelier true.  Down: the L1 obstruction is global and template-free (§11), both L2 rules fail, and the strip family needs more repairs as the split is refined (§13); the hole route died in two forms (§12) |
+| 2026-10-06 r3 | P(7,5,6) holds for 2-colourings | 67% (0) | L2 on m ≤ 25 is silent about m = 26, where L2 is equivalent to the theorem |
 
-**Most promising next step (round 3).**  Try to kill L2(5,6) by a *targeted* 2QBF.  The outer CNF is a (7,5,6)-free colouring at m = 23-25 that agrees with one of the 49 L1 failures on a random 60-80% of its triples.  The inner checks the 3-part partition (`l1_nosplit_check.partition`).  Each round adds "defeat this partition", the `l1_verify` refinement loop with three parts.  A counterexample would close the Pascal family (L2 is its weakest form whose leaves are Baek) and push the hand-proof probability below 1%.  If none turns up near the L1 failures, look at what the third part buys: compare the 2-part obstruction (which structures make every A too big) with the 3-part partition on the same colouring.
+Round 2's recommended step, the targeted 2QBF on L2, was carried out in round 3 (§10).
+
+**Next step (round 4).**  Look for a rule where the answer is known: the two-step split on Baek's column, (4,b) → (4,b−2) + (3,b−1) + (3,b), i.e. a Baek part and two cup sets.  It is exhaustively checkable at b = 5, 6 and samplable at 7, 8, and the strong sibling (§7) tests any candidate at (4,7).  Candidates: strips of strips, Δ-type cups (Baek's own deletion set is exactly a (3,b) part).  If no definable rule is exact on the a = 4 two-step split through b = 7, a rule at (5,6) is not credible: close at < 1% with the Maze row for the whole route.
+
+---
+
+# Round 3 (2026-10-06)
+
+Solver wall ≈ 45 min on ≤ 2 cores.  Data: `data/l2-cegar-2026-10-06.jsonl`, `data/l1-56-nosplit-all.jsonl` (all 49 L1 failures, regenerated from their seeds), `data/l1-obstruction-2026-10-06.jsonl`, `data/l1-minimal-2026-10-06.jsonl`, `data/l2-rules-2026-10-06.jsonl`, `data/alpha-holes-2026-10-06.jsonl`; witnesses `data/l2b-56-nopartition-1.json`, `data/l1-56-nosplit-m21.json`, `data/l2-strip2-fail-1.json`, `data/alpha-holes-4-5-examples.jsonl`, `data/alpha-two-labellings-4-5.json`.
+
+## 10. The targeted 2QBF, and the refinement lattice
+
+`analysis/l2_cegar.py cegar 5 6 --m M --parts P` is a 2QBF for "every (7,5,6)-free colouring on M vertices has a partition into parts free for the rungs P".  The outer solver proposes a colouring.  The inner CEGAR (`partition`) finds a partition or proves there is none.  Each partition found is refuted for every later colouring by one clause ("some class contains a structure forbidden for it"), which holds for every counterexample, so clauses are kept across neighbourhoods.  A neighbourhood is the set of colourings agreeing with a seed on a random fraction of its triples, imposed as assumptions; UNSAT under them certifies that neighbourhood clean.  Known answers (tests): aimed at L1 next to a known failure it returns a counterexample, which the brute-force enumerator confirms; at m = 6 it VERIFIES L2 (2 + 2 + 2 always works).
+
+| Parts | m | Seeds, agreement | Result |
+|---|---|---|---|
+| L2: 7 + 7 + 11 | 25, 24, 23 | the 49 L1 failures, 35-70% | 245 neighbourhoods, all clean (≤ 95 s per run) |
+| L2 | 22, 21 | the vertex-minimal failures (§11), 20-35% | 87 clean; one run hit its cap with 24 clean, none open |
+| L2 | 25 | the B-side counterexample (below), 20-35% | 20 clean |
+| L2 | 25 | none (full 2QBF) | TIMEOUT, 739 rounds in 10 min, no counterexample |
+| L2 | 23, 24 | random 25-literal cubes | TIMEOUT, 902 and 635 rounds, no counterexample |
+| **B-side: 14 + 7 + 4** | 25 | the 49, 35% | **COUNTEREXAMPLE** after 18 clean neighbourhoods |
+| B-side | 24, 23 | the 49, 35% | 19 clean |
+
+**The B-side refinement (6,5,5) + (5,4,5) + (5,3,6) is false.**  `data/l2b-56-nopartition-1.json` is (7,5,6)-free (`./es7 check`, brute force) and has no such partition (explicit structures, two solvers).  It does have an L2 partition, re-verified by brute force, but only 255 of them; six other L1 failures counted carry 686-2705 (it is an L1 failure too).  It is the hardest colouring for L2 that we know, and its neighbourhoods are clean.  Lean: `Refuted.l2bWitness25`, `Refuted.not_pascalSplit3B`.
+
+**The refinement lattice.**  Splitting a leaf once more gives a *weaker* statement whenever L1 holds at that leaf, and L1(4,5), L1(4,6) are verified exhaustively.  So L1 ⇒ B-side (`pascalSplit3B_of_pascalSplit`) and L2 ⇒ the four-part split 7 + 7 + 7 + 4 (`pascalSplit4_of_pascalSplit3`), both proved in Lean.  Round 2 called L2 the weakest Pascal statement whose leaves are Baek.  That was wrong: L2 is the coarsest.  Refining all the way down to cups-caps leaves gives statements whose parts of ≤ 2 points carry no condition at all, so the bottom of the lattice is about as strong as P(7,5,6) itself.  A counterexample to L2 alone would therefore not have closed the family.  What the family offers a human proof is a *rule*: a definable partition at some level of the lattice.  Truth at some level is nearly free.
+
+## 11. Why L1 fails: a global obstruction, not a template
+
+`analysis/l1_obstruction.py` on all 49 failures:
+- **Every structure type is essential.**  Only four types can occur, since there are no red 5-paths or blue 6-paths at all: A-side blue 5-paths and (4,4)-gons, B-side red 4-paths and (3,5)-gons.  Dropping any one of them makes all 49 split (`--drop`).  The relaxed splits are lopsided: drop the A-side gons and |A| = 19; drop the B-side gons and |A| = 10.  The gon conditions are what force the 14 / 11 balance.
+- **Cores are big.**  A minimal unsatisfiable set of structures has 253-380 members and touches every vertex.
+- **Counting is not the reason.**  At m = 25 the bounds are tight both ways: the smallest B hitting every A-structure has 11 vertices, and so does the largest (6,4,6)-free B (likewise 14 for A).  Yet no single B does both.  At m = 23-24 there is slack in the hitting numbers.
+- **No template.**  Greedy vertex deletion (two random orders each, every step re-decided) leaves vertex-minimal unsplittable sub-colourings of **21** (3), 22 (16), 23 (25) and 24 (5) vertices.  All 49 are pairwise non-isomorphic, even up to mirror.  The 21-vertex one, `data/l1-56-nosplit-m21.json`, lies 4 below the extremal size, where round 2's 300 samples at m = 22 had found nothing.
+
+Lean: `Refuted.l1Witness25_everyTypeNeeded`, `Refuted.l1Witness21`.  **Reading.**  Nothing recurring can be scaled up into a counterexample to anything bigger.  What a correct split rule must handle is the coupling of both gon types with both path types on the whole set, which is the same global use of weak gons that §7 demanded.
+
+## 12. The α-statistic holes (a non-Pascal attempt)
+
+On the first diagonal, cups-caps exceeds the ETV value by exactly the cups-caps count of the gon type: `C(a+b−4, a−2) − N = C(a+b−6, a−3) = |T_{a−1,b−1}|`.  This is Vandermonde: the diagonal value is `C(n,j) + C(n,j+1) + C(n,j+2)` with `n = a+b−6`, `j = a−4`, and `C(n+2, j+2)` counts the middle term twice.  Lean: `d1N_add_holes`, proved for all a, b ≥ 4.  It suggests a proof that injects a copy of `T_{a−1,b−1}` into the slots the α-statistic misses.  `analysis/alpha_holes.py` kills the simple forms:
+- **No fixed shape.**  Over all 2052 (5,4,5)-free colourings on 7 vertices, the plain view shows 26 hole patterns.  Only one is an up-set and none is a down-set of the Gale order.  At (5,6), 60 colourings show 235 patterns over the four views.  Lean: `Refuted.alphaHoles_wander`.
+- **No joint bound from the two slope labellings.**  On one 7-vertex colouring the cap-start and cap-end images together cover all 10 slots.  Lean: `Refuted.alphaTwoLabellings_cover`.
+
+Sibling check: any surviving hole argument must fail for strong gons at (4,7), where 17 strong-free points leave only 4 holes in `T_{4,7}`, one fewer than the weak bound needs.  A colouring-dependent injection is still possible, but it would be a rule in disguise, with the same burden as §13.
+
+## 13. Split rules for L2
+
+`analysis/l2_rules.py`, two rules:
+- **Levels** (B = ends of blue 5-paths, A₂ = ends of 4-paths but not 5-paths, A₁ = the rest, or the same with starts): the path conditions hold by the junction argument, but the rule is valid on only 2 of 100 sampled colourings at m = 25 and on 0 of the 30 L1 failures there.  Lean: `levelSplits`, `Refuted.levelSplits_fail`.
+- **Strip of strip** (B a Pascal strip of the (5,6) α-statistic, then A₂ a strip of the (5,5) statistic of the rest; all k, both labellings, S or mirror): valid on 91 of 100 samples and on 22 of the 30 L1 failures.  Moving one vertex afterwards repairs 5 of the other 8, and 3 need two or more.  Lean: `stripCandidatesOn`, `Refuted.strip2_fails` (its witness is itself an L1 failure).
+
+So refinement helps the strip rule (L1 strip at (5,6): 14 of 20 exact; strip of strip: 91 of 100), but it does not make it exact, and the repairs are still needed exactly on the colourings where L1 fails.
+
+**Round 3 verdict.**  L2 survives the targeted attack and is probably true (70%).  But the reason a split exists looks global and accidental rather than structural, and no rule is in sight.  Hand proof via a Pascal-type split: **3%**.  Not yet below 1%: the a = 4 two-step test (§9, next step) is the cheap decisive experiment, because a rule that cannot be found where the theorem is known will not be found at (5,6).
+
