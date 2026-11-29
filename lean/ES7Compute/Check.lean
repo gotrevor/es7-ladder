@@ -55,6 +55,7 @@ def allFalse (T : Tab n) : Bool :=
 def noPathCheck (χ : Fin n → Fin n → Fin n → Bool) (c : Bool) (a : Nat) : Bool :=
   allFalse (iter (step χ c) (a - 2) (Tab.ofFn fun j k => decide (j < k)))
 
+attribute [local instance high] instBEqOfDecidableEq in
 /-- The pairs `(h, k)`, `h < k`: first pairs of paths starting at `h`. -/
 def startAt (h : Fin n) : Tab n := Tab.ofFn fun j k => j == h && decide (j < k)
 
